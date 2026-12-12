@@ -1,0 +1,422 @@
+{
+ "meta": {
+  "name": "devices",
+  "unit": "功率 W、日使用时长 h/天",
+  "source": "户外/道路机电设备典型功耗量级（整理值，非某一具体型号实测）",
+  "caveat": "实际投标请以设备铭牌或实测功率覆盖本表",
+  "updated": "2026-12-12",
+  "usage": "插入时按行的交/直制式取默认电压：AC → 交流输出电压，DC → 系统直流电压"
+ },
+ "items": [
+  {
+   "id": "cam_dome",
+   "name": "球机（云台摄像机）",
+   "cat": "视频监控",
+   "watt": 60,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "含云台与红外，24 h 值守"
+  },
+  {
+   "id": "cam_bullet",
+   "name": "枪机（固定摄像机）",
+   "cat": "视频监控",
+   "watt": 15,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "24 小时连续监控"
+  },
+  {
+   "id": "cam_mini",
+   "name": "半球/微型摄像机",
+   "cat": "视频监控",
+   "watt": 10,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "室内或灯杆下视"
+  },
+  {
+   "id": "cam_ai",
+   "name": "AI 抓拍相机",
+   "cat": "视频监控",
+   "watt": 45,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "带边缘算法，功耗高于普通枪机"
+  },
+  {
+   "id": "cam pano",
+   "name": "全景/多目相机",
+   "cat": "视频监控",
+   "watt": 30,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "ir_fill",
+   "name": "红外补光灯",
+   "cat": "视频监控",
+   "watt": 20,
+   "hours": 12,
+   "ac": false,
+   "inductive": false,
+   "note": "夜间随相机启动"
+  },
+  {
+   "id": "wht_fill",
+   "name": "白光补光灯",
+   "cat": "视频监控",
+   "watt": 60,
+   "hours": 6,
+   "ac": false,
+   "inductive": false,
+   "note": "抓拍联动，短时大功率"
+  },
+  {
+   "id": "rt_4g",
+   "name": "4G 工业路由器",
+   "cat": "通信传输",
+   "watt": 12,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "24 小时在线"
+  },
+  {
+   "id": "rt_5g",
+   "name": "5G CPE/路由器",
+   "cat": "通信传输",
+   "watt": 25,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "5G 模组峰值更高"
+  },
+  {
+   "id": "sw_8",
+   "name": "工业交换机 8 口",
+   "cat": "通信传输",
+   "watt": 20,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "sw_poe",
+   "name": "PoE 交换机（带受电）",
+   "cat": "通信传输",
+   "watt": 60,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "按 PoE 预算取值"
+  },
+  {
+   "id": "fiber",
+   "name": "光纤收发器",
+   "cat": "通信传输",
+   "watt": 6,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "bridge",
+   "name": "无线网桥",
+   "cat": "通信传输",
+   "watt": 15,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "lora",
+   "name": "LoRa/NB 基站",
+   "cat": "通信传输",
+   "watt": 18,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "mesh",
+   "name": "自组网电台",
+   "cat": "通信传输",
+   "watt": 30,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "发射瞬间更高，需按峰值校核"
+  },
+  {
+   "id": "radar",
+   "name": "毫米波雷达检测器",
+   "cat": "交通感知",
+   "watt": 25,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "loop",
+   "name": "地磁/线圈检测器",
+   "cat": "交通感知",
+   "watt": 3,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "lane_led",
+   "name": "LED 车道指示器",
+   "cat": "交通设施",
+   "watt": 40,
+   "hours": 12,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "vms",
+   "name": "可变信息标志（诱导屏）",
+   "cat": "交通设施",
+   "watt": 300,
+   "hours": 12,
+   "ac": true,
+   "inductive": false,
+   "note": "屏体大面积，按亮度差异极大"
+  },
+  {
+   "id": "flash",
+   "name": "电子警察频闪灯",
+   "cat": "交通设施",
+   "watt": 80,
+   "hours": 12,
+   "ac": false,
+   "inductive": false,
+   "note": "短时冲击大，需校核峰值"
+  },
+  {
+   "id": "signal_ctrl",
+   "name": "信号控制机",
+   "cat": "交通设施",
+   "watt": 60,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "barrier",
+   "name": "道闸主机",
+   "cat": "交通设施",
+   "watt": 120,
+   "hours": 2,
+   "ac": false,
+   "inductive": true,
+   "note": "电机类，启动 3~7 倍"
+  },
+  {
+   "id": "led_street",
+   "name": "LED 路灯",
+   "cat": "照明",
+   "watt": 30,
+   "hours": 12,
+   "ac": false,
+   "inductive": false,
+   "note": "夜间照明，可按调光曲线降低"
+  },
+  {
+   "id": "led_garden",
+   "name": "LED 庭院/景观灯",
+   "cat": "照明",
+   "watt": 20,
+   "hours": 12,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "led_tunnel",
+   "name": "隧道/下通道灯",
+   "cat": "照明",
+   "watt": 60,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "常亮"
+  },
+  {
+   "id": "pole_light",
+   "name": "灯杆亮化/装饰灯带",
+   "cat": "照明",
+   "watt": 15,
+   "hours": 8,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "wx_station",
+   "name": "一体化气象站",
+   "cat": "环境监测",
+   "watt": 8,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "aqi",
+   "name": "空气质量/扬尘噪声监测",
+   "cat": "环境监测",
+   "watt": 25,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "含风扇采样"
+  },
+  {
+   "id": "water_q",
+   "name": "水质多参数监测仪",
+   "cat": "水利农业",
+   "watt": 15,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "water_l",
+   "name": "液位/水位计",
+   "cat": "水利农业",
+   "watt": 5,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "pest_lamp",
+   "name": "虫情测报灯",
+   "cat": "水利农业",
+   "watt": 60,
+   "hours": 10,
+   "ac": true,
+   "inductive": false,
+   "note": "夜间诱虫，含加热"
+  },
+  {
+   "id": "fire_cam",
+   "name": "烟火识别摄像机",
+   "cat": "林草防火",
+   "watt": 30,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "speaker",
+   "name": "IP 音柱/广播",
+   "cat": "交互发布",
+   "watt": 40,
+   "hours": 8,
+   "ac": false,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "screen_55",
+   "name": "55 寸户外显示屏",
+   "cat": "交互发布",
+   "watt": 150,
+   "hours": 10,
+   "ac": true,
+   "inductive": false,
+   "note": ""
+  },
+  {
+   "id": "access",
+   "name": "门禁/报警主机",
+   "cat": "安防",
+   "watt": 30,
+   "hours": 24,
+   "ac": false,
+   "inductive": false,
+   "note": "24 小时"
+  },
+  {
+   "id": "heater",
+   "name": "机柜加热/除雾器",
+   "cat": "环境控制",
+   "watt": 50,
+   "hours": 6,
+   "ac": false,
+   "inductive": false,
+   "note": "低温季节短时大功率"
+  },
+  {
+   "id": "fan",
+   "name": "机柜散热风扇",
+   "cat": "环境控制",
+   "watt": 20,
+   "hours": 8,
+   "ac": false,
+   "inductive": true,
+   "note": "高温时段"
+  },
+  {
+   "id": "pc",
+   "name": "台式电脑（值守岗亭）",
+   "cat": "办公值守",
+   "watt": 150,
+   "hours": 6,
+   "ac": true,
+   "inductive": false,
+   "note": "白天工作"
+  },
+  {
+   "id": "monitor",
+   "name": "显示器",
+   "cat": "办公值守",
+   "watt": 45,
+   "hours": 8,
+   "ac": true,
+   "inductive": false,
+   "note": "白天值班"
+  },
+  {
+   "id": "fridge",
+   "name": "小型冰箱（值守）",
+   "cat": "办公值守",
+   "watt": 90,
+   "hours": 8,
+   "ac": true,
+   "inductive": true,
+   "note": "压缩机启动 3~5 倍"
+  },
+  {
+   "id": "spare",
+   "name": "预留/杂项余量",
+   "cat": "其它",
+   "watt": 0,
+   "hours": 0,
+   "ac": false,
+   "inductive": false,
+   "note": "按主负载 10% 预留时可改为具体功率"
+  }
+ ]
+}

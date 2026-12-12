@@ -1,0 +1,529 @@
+{
+ "meta": {
+  "name": "presets",
+  "unit": "loads.ref 指向 devices.json 的 id；无 ref 的行按 inline 定义；params 覆盖 defaults.json；ghi/tilf 覆盖辐照表",
+  "source": "首条为《离网光伏电池设备计算报告.xlsx》示例工程（inline 负载 + 辐照覆盖），其余按智慧灯杆/交通/水利等常见工程配置整理",
+  "caveat": "模板只作起点，须按实际点位清单调整",
+  "updated": "2026-12-12"
+ },
+ "items": [
+  {
+   "id": "report_offgrid",
+   "name": "智慧驿站 / 道路监测站",
+   "desc": "《离网光伏电池设备计算报告.xlsx》示例工程：10 项交流负载 + 上海 30° 倾角 + 51.2 V 铁锂",
+   "city": "上海",
+   "module": "pv550rp",
+   "ghi": [
+    2.2,
+    2.8,
+    3.4,
+    4.2,
+    4.7,
+    4.5,
+    5,
+    4.8,
+    4,
+    3.3,
+    2.5,
+    2.1
+   ],
+   "tilf": [
+    1.3,
+    1.22,
+    1.1,
+    1,
+    0.92,
+    0.88,
+    0.9,
+    0.95,
+    1.03,
+    1.15,
+    1.26,
+    1.32
+   ],
+   "params": {
+    "vSys": 48,
+    "vAc": 220,
+    "kSim": 0.8,
+    "etaInv": 0.92,
+    "etaWire": 0.97,
+    "kMargin": 1.2,
+    "kSurge": 2,
+    "cosPhi": 0.95,
+    "tilt": 30,
+    "azimuth": 0,
+    "tMax": 40,
+    "tMin": -10,
+    "dTemp": 25,
+    "fDust": 0.95,
+    "fWeak": 0.9,
+    "fMppt": 0.98,
+    "fDcLine": 0.98,
+    "fCharge": 0.95,
+    "nDay": 3,
+    "dod": 0.8,
+    "fBatt": 0.95,
+    "fTemp": 0.9,
+    "vMod": 51.2,
+    "cMod": 100,
+    "cRateChg": 0.5,
+    "cRateDis": 1,
+    "battChem": "LiFePO4",
+    "vMpptMax": 150,
+    "vMpptMin": 60,
+    "iCtrl": 60,
+    "kCtrl": 1.25,
+    "pInv": 3000,
+    "kInvSurge": 2,
+    "kInvP": 1.2,
+    "lDc": 20,
+    "uDrop": 0.03,
+    "kCond": 56,
+    "kGenMin": 1,
+    "nSeries": 0
+   },
+   "loads": [
+    {
+     "name": "LED 照明灯具",
+     "cat": "照明",
+     "watt": 60,
+     "qty": 8,
+     "hours": 10,
+     "sim": 1,
+     "note": "夜间 10 h 全开",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "网络摄像机",
+     "cat": "安防监控",
+     "watt": 15,
+     "qty": 4,
+     "hours": 24,
+     "sim": 1,
+     "note": "24 h 连续",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "工业交换机 / 路由器",
+     "cat": "通信",
+     "watt": 12,
+     "qty": 1,
+     "hours": 24,
+     "sim": 1,
+     "note": "24 h 连续",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "5G CPE / 无线回传",
+     "cat": "通信",
+     "watt": 25,
+     "qty": 1,
+     "hours": 24,
+     "sim": 1,
+     "note": "24 h 连续",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "环境 / 气象传感器",
+     "cat": "监测",
+     "watt": 5,
+     "qty": 2,
+     "hours": 24,
+     "sim": 1,
+     "note": "24 h 连续",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "信息发布显示屏",
+     "cat": "展示",
+     "watt": 80,
+     "qty": 1,
+     "hours": 8,
+     "sim": 0.8,
+     "note": "分时开启",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "边缘计算网关 / 工控机",
+     "cat": "控制",
+     "watt": 35,
+     "qty": 1,
+     "hours": 24,
+     "sim": 1,
+     "note": "24 h 连续",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "通风散热风扇",
+     "cat": "辅助",
+     "watt": 30,
+     "qty": 1,
+     "hours": 6,
+     "sim": 0.5,
+     "note": "温控启停",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "备用小型水泵",
+     "cat": "辅助",
+     "watt": 120,
+     "qty": 1,
+     "hours": 1,
+     "sim": 0.3,
+     "note": "间歇负载，含启动冲击",
+     "ac": true,
+     "volt": 220
+    },
+    {
+     "name": "检修插座 / 充电",
+     "cat": "备用",
+     "watt": 100,
+     "qty": 1,
+     "hours": 2,
+     "sim": 0.3,
+     "note": "间歇使用",
+     "ac": true,
+     "volt": 220
+    }
+   ],
+   "project": {
+    "name": "离网光伏供电系统（示例：智慧驿站 / 道路监测站）",
+    "place": "上海（北纬 31.2°，东经 121.5°）"
+   }
+  },
+  {
+   "id": "pole_monitor",
+   "name": "智慧灯杆 · 道路监控型",
+   "desc": "一根杆：枪机 + 5G 回传 + 路灯，市电不可达的新建路段",
+   "city": "北京",
+   "params": {
+    "vSys": 48,
+    "nDay": 2,
+    "dod": 0.85,
+    "kInvP": 1.5
+   },
+   "loads": [
+    {
+     "ref": "cam_bullet",
+     "qty": 2
+    },
+    {
+     "ref": "rt_5g",
+     "qty": 1
+    },
+    {
+     "ref": "sw_8",
+     "qty": 1
+    },
+    {
+     "ref": "led_street",
+     "qty": 2,
+     "hours": 12
+    }
+   ]
+  },
+  {
+   "id": "checkpoint",
+   "name": "治安卡口 / 电子警察",
+   "desc": "抓拍 + 频闪 + 雷达，短时冲击大，峰值校核是重点",
+   "city": "西安",
+   "params": {
+    "vSys": 48,
+    "nDay": 1,
+    "dod": 0.85,
+    "kSurge": 3,
+    "kInvP": 2
+   },
+   "loads": [
+    {
+     "ref": "cam_ai",
+     "qty": 2
+    },
+    {
+     "ref": "flash",
+     "qty": 2,
+     "hours": 12
+    },
+    {
+     "ref": "radar",
+     "qty": 1
+    },
+    {
+     "ref": "sw_poe",
+     "qty": 1
+    },
+    {
+     "ref": "rt_5g",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "vms",
+   "name": "高速公路可变情报板",
+   "desc": "诱导屏为主负载，面积受限时优先提效而非加板",
+   "city": "兰州",
+   "params": {
+    "vSys": 48,
+    "nDay": 1.5,
+    "dod": 0.8,
+    "kInvP": 1.5
+   },
+   "loads": [
+    {
+     "ref": "vms",
+     "qty": 1,
+     "hours": 12
+    },
+    {
+     "ref": "rt_4g",
+     "qty": 1
+    },
+    {
+     "ref": "signal_ctrl",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "irrigation",
+   "name": "农田灌区 / 水利计量",
+   "desc": "水位水质 + 视频，偏远无电区，自持天数取 3 天",
+   "city": "郑州",
+   "params": {
+    "vSys": 24,
+    "nDay": 3,
+    "dod": 0.85
+   },
+   "loads": [
+    {
+     "ref": "water_l",
+     "qty": 1
+    },
+    {
+     "ref": "water_q",
+     "qty": 1
+    },
+    {
+     "ref": "cam_bullet",
+     "qty": 1
+    },
+    {
+     "ref": "rt_4g",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "forest_fire",
+   "name": "林草防火双光谱监控",
+   "desc": "高点无人值守，运维困难，自持取 5 天、DoD 收紧",
+   "city": "西宁",
+   "params": {
+    "vSys": 48,
+    "nDay": 5,
+    "dod": 0.75,
+    "kTemp": 1.15
+   },
+   "loads": [
+    {
+     "ref": "fire_cam",
+     "qty": 2
+    },
+    {
+     "ref": "cam pano",
+     "qty": 1
+    },
+    {
+     "ref": "bridge",
+     "qty": 1
+    },
+    {
+     "ref": "heater",
+     "qty": 1,
+     "hours": 8
+    }
+   ]
+  },
+  {
+   "id": "borderless",
+   "name": "边海防 / 无人值守巡检",
+   "desc": "多相机 + 自组网 + 环控，极端工况，自持 7 天",
+   "city": "乌鲁木齐",
+   "params": {
+    "vSys": 48,
+    "nDay": 7,
+    "dod": 0.7,
+    "kTemp": 1.2,
+    "kSurge": 4,
+    "kInvP": 2
+   },
+   "loads": [
+    {
+     "ref": "cam_dome",
+     "qty": 2
+    },
+    {
+     "ref": "mesh",
+     "qty": 1
+    },
+    {
+     "ref": "wx_station",
+     "qty": 1
+    },
+    {
+     "ref": "heater",
+     "qty": 2,
+     "hours": 10
+    },
+    {
+     "ref": "led_tunnel",
+     "qty": 2,
+     "hours": 12
+    }
+   ]
+  },
+  {
+   "id": "urban_waterlog",
+   "name": "城市内涝积水监测",
+   "desc": "低洼路段液位 + 视频 + 诱导，雨季功率与阴雨叠加",
+   "city": "广州",
+   "params": {
+    "vSys": 24,
+    "nDay": 3,
+    "dod": 0.85
+   },
+   "loads": [
+    {
+     "ref": "water_l",
+     "qty": 1
+    },
+    {
+     "ref": "cam_mini",
+     "qty": 2
+    },
+    {
+     "ref": "rt_4g",
+     "qty": 1
+    },
+    {
+     "ref": "lane_led",
+     "qty": 1,
+     "hours": 12
+    }
+   ]
+  },
+  {
+   "id": "park_lighting",
+   "name": "景区 / 公园照明与广播",
+   "desc": "照明为主，配广播与门禁",
+   "city": "杭州",
+   "params": {
+    "vSys": 48,
+    "nDay": 2,
+    "dod": 0.85
+   },
+   "loads": [
+    {
+     "ref": "led_garden",
+     "qty": 8,
+     "hours": 12
+    },
+    {
+     "ref": "speaker",
+     "qty": 2
+    },
+    {
+     "ref": "access",
+     "qty": 1
+    },
+    {
+     "ref": "cam_bullet",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "id": "mining_haul",
+   "name": "矿区/港口无人卡口",
+   "desc": "粉尘监测 + 雷达 + 大功率补光，含电机类负载",
+   "city": "呼和浩特",
+   "params": {
+    "vSys": 48,
+    "nDay": 2,
+    "dod": 0.8,
+    "kSurge": 5,
+    "kInvP": 2
+   },
+   "loads": [
+    {
+     "ref": "aqi",
+     "qty": 1
+    },
+    {
+     "ref": "cam_ai",
+     "qty": 2
+    },
+    {
+     "ref": "radar",
+     "qty": 1
+    },
+    {
+     "ref": "wht_fill",
+     "qty": 4,
+     "hours": 8
+    },
+    {
+     "ref": "barrier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "home_offgrid",
+   "name": "户用/值守岗亭离网",
+   "desc": "生活负载，AC 经逆变折算，含压缩机类",
+   "city": "成都",
+   "params": {
+    "vSys": 48,
+    "nDay": 2,
+    "dod": 0.8,
+    "kInvP": 1.8
+   },
+   "loads": [
+    {
+     "ref": "pc",
+     "qty": 1
+    },
+    {
+     "ref": "monitor",
+     "qty": 1
+    },
+    {
+     "ref": "led_garden",
+     "qty": 6,
+     "hours": 6
+    },
+    {
+     "ref": "fridge",
+     "qty": 1,
+     "hours": 8,
+     "ac": true
+    },
+    {
+     "ref": "screen_55",
+     "qty": 1,
+     "hours": 4
+    }
+   ]
+  }
+ ]
+}

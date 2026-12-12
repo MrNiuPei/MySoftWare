@@ -1,0 +1,151 @@
+{
+ "meta": {
+  "name": "batteries",
+  "unit": "V 标称电压，Ah 容量，DoD 建议放电深度，循环寿命次",
+  "source": "锂电/铅酸行业通用量级",
+  "caveat": "锂电池必须配 BMS；铅酸需按 0.1C~0.2C 校验充电电流",
+  "updated": "2026-12-11"
+ },
+ "items": [
+  {
+   "id": "lfp_cell50",
+   "name": "磷酸铁锂单体 3.2 V/50 Ah",
+   "chem": "LiFePO4",
+   "vNom": 3.2,
+   "ah": 50,
+   "dodRecommend": 0.9,
+   "cycleLife": 3000,
+   "note": ""
+  },
+  {
+   "id": "lfp_cell100",
+   "name": "磷酸铁锂单体 3.2 V/100 Ah",
+   "chem": "LiFePO4",
+   "vNom": 3.2,
+   "ah": 100,
+   "dodRecommend": 0.9,
+   "cycleLife": 3000,
+   "note": "本工程默认单体"
+  },
+  {
+   "id": "lfp_cell120",
+   "name": "磷酸铁锂单体 3.2 V/120 Ah",
+   "chem": "LiFePO4",
+   "vNom": 3.2,
+   "ah": 120,
+   "dodRecommend": 0.9,
+   "cycleLife": 3500,
+   "note": ""
+  },
+  {
+   "id": "lfp_cell280",
+   "name": "磷酸铁锂单体 3.2 V/280 Ah",
+   "chem": "LiFePO4",
+   "vNom": 3.2,
+   "ah": 280,
+   "dodRecommend": 0.9,
+   "cycleLife": 4000,
+   "note": "储能柜常用"
+  },
+  {
+   "id": "lfp_cell314",
+   "name": "磷酸铁锂单体 3.2 V/314 Ah",
+   "chem": "LiFePO4",
+   "vNom": 3.2,
+   "ah": 314,
+   "dodRecommend": 0.9,
+   "cycleLife": 4000,
+   "note": ""
+  },
+  {
+   "id": "lfp_12v100",
+   "name": "磷酸铁锂 12 V/100 Ah 模组",
+   "chem": "LiFePO4",
+   "vNom": 12.8,
+   "ah": 100,
+   "dodRecommend": 0.9,
+   "cycleLife": 3000,
+   "note": "4S 内置 BMS"
+  },
+  {
+   "id": "lfp_24v100",
+   "name": "磷酸铁锂 24 V/100 Ah 模组",
+   "chem": "LiFePO4",
+   "vNom": 25.6,
+   "ah": 100,
+   "dodRecommend": 0.9,
+   "cycleLife": 3000,
+   "note": "8S"
+  },
+  {
+   "id": "lfp_48v100",
+   "name": "磷酸铁锂 48 V(51.2 V)/100 Ah 模组",
+   "chem": "LiFePO4",
+   "vNom": 51.2,
+   "ah": 100,
+   "dodRecommend": 0.9,
+   "cycleLife": 3500,
+   "note": "16S，48 V 系统标准配置"
+  },
+  {
+   "id": "lfp_48v200",
+   "name": "磷酸铁锂 48 V(51.2 V)/200 Ah 模组",
+   "chem": "LiFePO4",
+   "vNom": 51.2,
+   "ah": 200,
+   "dodRecommend": 0.9,
+   "cycleLife": 3500,
+   "note": ""
+  },
+  {
+   "id": "na_48v100",
+   "name": "钠离子 48 V/100 Ah 模组",
+   "chem": "Na-ion",
+   "vNom": 51.2,
+   "ah": 100,
+   "dodRecommend": 0.9,
+   "cycleLife": 2500,
+   "note": "低温表现优于锂电，供应链尚在爬坡"
+  },
+  {
+   "id": "gel_12v38",
+   "name": "胶体电池 12 V/38 Ah",
+   "chem": "Lead-acid",
+   "vNom": 12,
+   "ah": 38,
+   "dodRecommend": 0.5,
+   "cycleLife": 800,
+   "note": "小功率节点"
+  },
+  {
+   "id": "gel_12v100",
+   "name": "胶体电池 12 V/100 Ah",
+   "chem": "Lead-acid",
+   "vNom": 12,
+   "ah": 100,
+   "dodRecommend": 0.5,
+   "cycleLife": 1000,
+   "note": ""
+  },
+  {
+   "id": "gel_12v200",
+   "name": "胶体电池 12 V/200 Ah",
+   "chem": "Lead-acid",
+   "vNom": 12,
+   "ah": 200,
+   "dodRecommend": 0.5,
+   "cycleLife": 1200,
+   "note": ""
+  },
+  {
+   "id": "lead_2v",
+   "name": "铅酸单体 2 V/200 Ah",
+   "chem": "Lead-acid",
+   "vNom": 2,
+   "ah": 200,
+   "dodRecommend": 0.5,
+   "cycleLife": 1200,
+   "note": "串联成 24/48 V 电池组"
+  }
+ ]
+}

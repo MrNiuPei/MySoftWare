@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "name": "inverters",
+  "unit": "W 额定持续功率，V 直流输入，surgeFactor 峰值倍数",
+  "source": "市售常见规格档位（500/1000/1500/2000…）",
+  "caveat": "峰值能力须 ≥ 计算出的 P_start，输入范围须覆盖电池组全工作电压",
+  "updated": "2026-12-11"
+ },
+ "items": [
+  {
+   "id": "inv300_12",
+   "name": "300 W 纯正弦 12 V",
+   "w": 300,
+   "vNom": 12,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv500_12",
+   "name": "500 W 纯正弦 12 V",
+   "w": 500,
+   "vNom": 12,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv600_24",
+   "name": "600 W 纯正弦 24 V",
+   "w": 600,
+   "vNom": 24,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv1000_24",
+   "name": "1000 W 纯正弦 24 V",
+   "w": 1000,
+   "vNom": 24,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv1000_48",
+   "name": "1000 W 纯正弦 48 V",
+   "w": 1000,
+   "vNom": 48,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv1500_48",
+   "name": "1500 W 纯正弦 48 V",
+   "w": 1500,
+   "vNom": 48,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv2000_48",
+   "name": "2000 W 纯正弦 48 V",
+   "w": 2000,
+   "vNom": 48,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv3000_48",
+   "name": "3000 W 纯正弦 48 V",
+   "w": 3000,
+   "vNom": 48,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv4000_48",
+   "name": "4000 W 纯正弦 48 V",
+   "w": 4000,
+   "vNom": 48,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv6000_48",
+   "name": "6000 W 纯正弦 48 V",
+   "w": 6000,
+   "vNom": 48,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": ""
+  },
+  {
+   "id": "inv_mod3000_48",
+   "name": "3000 W 离网并机逆变充电一体机 48 V",
+   "w": 3000,
+   "vNom": 48,
+   "surgeFactor": 2,
+   "wave": "纯正弦",
+   "note": "带市电互补/充电，灯杆柜内常用"
+  }
+ ]
+}
