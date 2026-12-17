@@ -3,12 +3,41 @@
 把 `离网光伏电池设备计算报告.xlsx` 的七表计算链路（01 输入 → 02 负荷 → 03 辐照 → 04 阵列 → 05 储能 → 06 选型 → 07 成本）搬成一个**可交互、含后台数据、浏览器双击即开**的光伏选型工具，
 并补上参考站 https://wendaoiot.com/solar_calc/ 缺失的电气校核（MPPT 电压窗口、低温 V_oc、串并联、逆变器选型）。
 
-## 打开方式
+## 启动方式
 
-双击 `index.html`，或拖进浏览器。无 CDN、无外链字体、无构建步骤、不联网也能完整使用。
+三条路径，按场景选。命令都在项目根（pv-calc/）执行；仓库根的 start.cjs 会自适应布局，在平铺的壳目录里同样能跑。
 
-> ⚠ `file://` 下浏览器会缓存 JS。改完代码请用 **Ctrl+F5**（或 DevTools → Network → Disable cache 后刷新）。
+**1）交给别人用 —— 绿色版 exe（目标机零依赖，不需要 Node/Python，也不需要安装）**
 
+- dist\PV-Calc.exe：双击即在 127.0.0.1 起一个只监听回环的静态服务并自动打开浏览器，关窗口即停。
+  子命令：--hide（起服务但隐藏控制台）、--quit（停后台服务）、--extract（只把站点解包成目录）、--version、--browser edge|chrome|shell|绝对路径、--no-browser、--no-pause。
+- dist\start.bat：起服务后用 cmd 拉默认浏览器。
+- dist\pv-calc-web\index.html：免服务版，连 exe 都不用，直接双击（file://）。
+- 日志写 dist\pv-calc.log，含监听端口与启动参数，崩溃可回溯。
+
+**2）开发 —— 统一入口 node start.cjs（默认：自检 → 起服务 → 开浏览器）**
+
+| 命令 | 作用 |
+|---|---|
+| node start.cjs | 自检通过后起本地服务并打开浏览器 |
+| node start.cjs check | 自检：运行时文件齐全、index.html 引用无断链、无 CDN、data.js 是否落后于 data/*.json |
+| node start.cjs serve [端口] | 只起服务，默认 8765，被占用自动顺延；响应头 no-store，改完刷新即生效，不用再 Ctrl+F5 |
+| node start.cjs test | 聚合跑十套测试，失败非零退出 |
+| node start.cjs build | 由 tools/build-data.cjs 重编译 assets/data.js |
+| node start.cjs pack [-Version 1.6.0] | 调打包壳出 exe 并自动跑冒烟；壳路径可用 PVCALC_SHELL 覆盖，默认 D:\WORK\PV-Calc |
+| node start.cjs stamp | 打印源码指纹：git 短 sha + 10 个运行时文件哈希，用来核对 exe 里嵌的是哪一版 |
+
+入口文件：开发期 start.cjs（仓库根）→ 站点 pv-calc/index.html；发布物 dist/PV-Calc.exe。
+
+**3）兜底 —— 直接双击 index.html**
+
+无 CDN、无外链字体、无构建步骤，不联网也能完整使用。但 file:// 下浏览器会缓存 JS，改完代码要 Ctrl+F5；日常开发请用上面第 2 条的 serve。
+
+### 依赖
+
+- 开发期：只要 Node ≥ 18。本仓 0 第三方依赖，npm install 是空操作，package.json 只为提供 npm start / npm test 别名。
+- 打绿色版 exe：另需 Go ≥ 1.27 与 pwsh 7。必须是 pwsh 7：打包脚本是无 BOM UTF-8，Windows PowerShell 5.1 会按 GBK 解码，中文串会吞掉引号导致语法错误。
+- 重跑与 Excel 报告的对表：另需 Python + openpyxl（tools/dump-excel.py）。
 ## 目录结构
 
 ```
