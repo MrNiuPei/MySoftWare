@@ -98,7 +98,7 @@ function applyPreset(st, pv) {
   st.loads = (pv._resolved || []).map(function (l) {
     var isAc = l.ac !== false;
     return { name: l.name, cat: l.cat || '', qty: l.qty, watt: l.watt, hours: l.hours, sim: n(l.sim, 1),
-      ac: isAc, volt: n(l.volt, isAc ? n(state.params.vAc, 220) : n(state.params.vSys, 48)), note: l.note || '' };
+      ac: isAc, volt: n(l.volt, isAc ? n(st.params.vAc, 220) : n(st.params.vSys, 48)), note: l.note || '' };
   });
   return st;
 }
@@ -705,7 +705,11 @@ function load() {
     var t = localStorage.getItem(LS); return t ? JSON.parse(t) : null;
   } catch (e) { return null; }
 }
-function flash(t) { var e = $('#toast'); e.textContent = t; e.className = 'tip on'; e.style.left = '50%'; e.style.top = '78px'; e.style.transform = 'translateX(-50%)'; setTimeout(function () { e.className = 'tip'; }, 1700); }
+/* 反馈改走 Lucian 交互层（#435 叠放反馈条，带分级）；该层缺席时退回原来的单条气泡 */
+function flash(t, tone) {
+  if (window.LucianUI && LucianUI.toast) { LucianUI.toast(t, tone || 'info'); return; }
+  var e = $('#toast'); e.textContent = t; e.className = 'tip on'; e.style.left = '50%'; e.style.top = '78px'; e.style.transform = 'translateX(-50%)'; setTimeout(function () { e.className = 'tip'; }, 1700);
+}
 function copyText(t) {
   if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
   return new Promise(function (res, rej) {
@@ -721,7 +725,7 @@ function shareLink() {
   var h = '#' + encodeURIComponent('s=' + btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
   var url = location.href.split('#')[0] + h;
   location.hash = h;
-  copyText(url).then(function () { flash('分享链接已复制到剪贴板'); }, function () { flash('复制失败：链接已写入地址栏，请从地址栏复制'); });
+  copyText(url).then(function () { flash('分享链接已复制到剪贴板'); }, function () { flash('复制失败：链接已写入地址栏，请从地址栏复制', 'error'); });
 }
 function bad(t) {
   var v = t.value;
@@ -771,7 +775,7 @@ function applyPlatform(vClass) {
     platforms: (DD.defaults && DD.defaults.battPlatforms) || [], batteries: (DD.batteries && DD.batteries.items) || [],
     chem: chem, etaInv: n(state.params.etaInv, .92), cCell: n(state.params.cMod, 100) });
   var r = out.rows.filter(function (x) { return x.vClass === vClass; })[0];
-  if (!r) { flash('该平台暂无数据'); return; }
+  if (!r) { flash('该平台暂无数据', 'warn'); return; }
   state.params.vSys = r.vClass;   // 下拉只给 12/24/48/72/96 标称档
   state.params.vMod = r.vNom;      // 出厂电压落在电池模块电压
   state.params.cMod = r.ahNeed;
@@ -860,7 +864,7 @@ function bind() {
   $('#btnSeries').addEventListener('click', function () {
     var w = window.PVCalc.seriesWindow(input());
     if (w.best) { state.params.nSeries = 0; renderAll(); flash('可行串数 ' + w.feasible.join(' / ') + '，已取上限 ' + w.best + ' 串（与报告 Ns = Ns_max 一致）'); }
-    else flash('当前 MPPT 窗口与控制器耐压下无可行串数，请改 vMpptMin / vMpptMax');
+    else flash('当前 MPPT 窗口与控制器耐压下无可行串数，请改 vMpptMin / vMpptMax', 'warn');
   });
   $('#btnPin').addEventListener('click', function () { state.pin = JSON.parse(JSON.stringify(window.__R)); renderCompare(); flash('已把当前方案钉为 A，改参数后即为 B'); });
   $('#btnCmpClose').addEventListener('click', function () { state.pin = null; $('#cmpWrap').hidden = true; });

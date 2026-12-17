@@ -16,14 +16,16 @@ index.html            页面骨架 + 内联图标（24 网格 / 1.5px 描边）
 core/calc.js          计算内核：纯函数、零依赖，UMD（浏览器与 Node 共用同一份）
 assets/data.js        后台数据（编译产物，勿手改）
 assets/styles.css     样式与 token
+assets/lucian.css     Lucian 交互层样式（token 桥 + 五个移植元素，可整体摘除）
+assets/lucian.js      Lucian 交互层行为（主题开关/分段药丸/列表框/折叠动效/反馈条）
 assets/app.js         状态、表单、结果、校核、分享、持久化
 assets/chart.js       手绘 SVG 图表：月度能量平衡 / 电压窗口尺 / 能量流向 / 辐照 sparkline
 assets/dict.js        后台数据字典编辑器
 data/*.json           数据源（唯一真源：辐照、设备、组件、电池、逆变器、模板、参数）
 tools/build-data.cjs  data/*.json → assets/data.js
 tools/gen-cities.cjs  生成城市逐月辐照（年值自洽校验）
-test/*.cjs            报告金标准 + 内核契约 + 扩展 + UI 契约 + 主题 + 电池选型（319 项断言）
-docs/                 设计交付（视觉 token、验收清单、概念方案）与界面取证截图
+test/*.cjs            报告金标准 + 内核契约 + 扩展 + UI 契约 + 主题 + 电池选型 + Lucian 交互层（543 项断言）
+docs/                 设计交付（视觉 token、验收清单、概念方案、交互层改造记录）与界面取证截图
 ```
 
 ## 计算口径（与报告逐格对齐）

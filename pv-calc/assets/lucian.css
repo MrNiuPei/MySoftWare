@@ -1,0 +1,203 @@
+/* ==========================================================================
+   离网光伏选型计算器 · Lucian UX/UI 移植层
+   素材：Lucian UX/UI Prompt · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+   本层只做交互：#447 明暗开关 · #039 滑动药丸分段 · #031 列表框 · #044 折叠动效 · #435 反馈条
+   计算口径、状态与持久化仍归 assets/app.js；本层可整体摘除，摘除后页面行为回到原样。
+   类名前缀 lx<编号> 与素材号一一对应，便于回溯。
+   ========================================================================== */
+
+/* ---- 1. token 桥：Lucian 的 --ux-* 指向本项目的工程仪表 token ---- */
+:root {
+  --ux-page:var(--bg0); --ux-surface:var(--bg1); --ux-surface-2:var(--bg2); --ux-surface-3:var(--bg3);
+  --ux-ink:var(--text1); --ux-ink-2:var(--text2); --ux-ink-3:var(--text3);
+  --ux-line:var(--line1); --ux-line-2:var(--line2);
+  --ux-accent:var(--primary); --ux-accent-2:var(--info); --ux-accent-soft:rgba(53,184,214,.16); --ux-accent-ink:#08111a;
+  --ux-mint:var(--success); --ux-warn:var(--warning); --ux-danger:var(--danger);
+  --ux-shadow:rgba(6,14,18,.28); --ux-shadow-strong:rgba(2,8,12,.62);
+  --ux-ease:cubic-bezier(.2,.8,.2,1); --ux-spring:cubic-bezier(.34,1.45,.64,1);
+}
+[data-theme=light] { --ux-accent-soft:rgba(9,107,132,.12); --ux-accent-ink:#FFFFFF; --ux-shadow:rgba(20,32,38,.14); --ux-shadow-strong:rgba(20,32,38,.30); }
+
+/* ---- 2. .ux 基线（来自素材 tokens.css：盒模型 / 字体 / 焦点环 / 减弱动效钳制） ---- */
+.ux, .ux *, .ux *::before, .ux *::after { box-sizing:border-box; }
+.ux { font-family:var(--ui); color:var(--ux-ink); -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
+.ux :where(button, input, select) { font:inherit; color:inherit; }
+.ux :where(button) { cursor:pointer; }
+.ux :focus-visible { outline:2px solid var(--ux-accent); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) {
+  .ux, .ux *, .ux *::before, .ux *::after {
+    animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;
+  }
+}
+
+/* =====================================================================
+   #447 · Lucian UX/UI Prompt #447 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447
+   Day–night dark mode toggle：按下太阳滚过去变成环形山月亮，天空压深为夜色，云下沉、星子落下。
+   适配：素材的舞台盒（340×300）换成表头槽位，按钮本体按 .5 等比缩放（176×74 → 88×37），
+         几何、配色、时长与曲线原样保留；状态源改由 <html data-theme> 单向同步（见 lucian.js）。
+   ===================================================================== */
+.lx447 { position:relative; width:88px; height:37px; flex:none; }
+.lx447-b { position:absolute; left:0; top:0; width:176px; height:74px; padding:0; border:0; border-radius:37px; overflow:hidden; isolation:isolate;
+  background:#4FA8F7; transform:scale(.5); transform-origin:left top;
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.28), inset 0 -1px 2px rgba(255,255,255,.25), 0 0 0 1px rgba(0,0,0,.06), 0 10px 24px -14px rgba(20,40,90,.55);
+  transition:transform .45s var(--ux-spring); }
+.lx447-b:active { transform:scale(.485); }
+.lx447 .lx447-b:focus-visible { outline:2px solid var(--ux-accent); outline-offset:4px; }
+.lx447-b > * { position:absolute; pointer-events:none; }
+.lx447-sky { inset:0; background:linear-gradient(180deg,#3E97EC,#86C8FF); transition:opacity .6s; }
+.lx447-ngt { inset:0; opacity:0; background:linear-gradient(180deg,#151840,#2C3170); transition:opacity .6s; }
+.lx447-halo { left:6px; top:6px; width:62px; height:62px; transition:transform .75s var(--ux-spring); }
+.lx447-halo i { position:absolute; left:50%; top:50%; border-radius:50%; background:rgba(255,255,255,.12); transform:translate(-50%,-50%); }
+.lx447-halo i:nth-child(1) { width:96px; height:96px; }
+.lx447-halo i:nth-child(2) { width:132px; height:132px; background:rgba(255,255,255,.09); }
+.lx447-halo i:nth-child(3) { width:170px; height:170px; background:rgba(255,255,255,.06); }
+.lx447-cl { right:-14px; bottom:-16px; width:136px; height:68px; transition:transform .6s var(--ux-ease) .05s; }
+.lx447-cl g { animation:lx447-drift 7s ease-in-out infinite alternate; }
+.lx447-cl g + g { animation-duration:5.5s; }
+@keyframes lx447-drift { to { transform:translateX(-5px); } }
+.lx447-sr { left:16px; top:8px; width:90px; height:58px; opacity:0; transform:translateY(-36px); transition:transform .6s var(--ux-ease), opacity .4s; }
+.lx447-sr path, .lx447-sr circle { fill:#FFFFFF; transform-box:fill-box; transform-origin:center; animation:lx447-tw 2.4s ease-in-out infinite; }
+.lx447-sr :nth-child(2n) { animation-delay:-.8s; }
+.lx447-sr :nth-child(3n) { animation-delay:-1.6s; }
+@keyframes lx447-tw { 50% { opacity:.45; transform:scale(.7); } }
+.lx447-th { left:6px; top:6px; width:62px; height:62px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFE27A,#FFC21F 60%,#F2A900);
+  box-shadow:0 4px 8px rgba(0,0,0,.28), inset -3px -4px 6px rgba(190,110,0,.35), inset 3px 3px 5px rgba(255,255,255,.45);
+  transition:transform .75s var(--ux-spring); }
+.lx447-th::before { content:""; position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#F4F3FA,#D6D3E6 65%,#B9B5CF);
+  box-shadow:inset -3px -4px 6px rgba(70,64,110,.35), inset 3px 3px 5px rgba(255,255,255,.6);
+  opacity:0; transition:opacity .45s .1s; }
+.lx447-th svg { position:absolute; inset:0; width:62px; height:62px; }
+.lx447-th circle { fill:#A9A4C4; opacity:0; transform-box:fill-box; transform-origin:center; transform:scale(0);
+  transition:opacity .3s, transform .5s var(--ux-spring); }
+.lx447-th circle:nth-child(2) { transition-delay:.06s; }
+.lx447-th circle:nth-child(3) { transition-delay:.12s; }
+.lx447-b[aria-checked=true] .lx447-ngt { opacity:1; }
+.lx447-b[aria-checked=true] .lx447-halo { transform:translateX(102px); }
+.lx447-b[aria-checked=true] .lx447-th { transform:translateX(102px) rotate(200deg); }
+.lx447-b[aria-checked=true] .lx447-th::before { opacity:1; }
+.lx447-b[aria-checked=true] .lx447-th circle { opacity:1; transform:none; transition-delay:.25s; }
+.lx447-b[aria-checked=true] .lx447-cl { transform:translateY(56px); transition-delay:0s; }
+.lx447-b[aria-checked=true] .lx447-sr { opacity:1; transform:none; transition-delay:.15s; }
+
+/* =====================================================================
+   #039 · Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
+   Sliding pill tabs：按下分段，黑色药丸从前沿拉伸、后沿果冻式跟上，滑到目标段。
+   适配：只取分段条本体（素材下方那列演示列表由本项目自有的表格承担）；状态源接本项目的
+         aria-pressed（app.js 原有写入），字号与行高降到仪表密度，位移时长 .5s 与 spring 曲线原样保留。
+   ===================================================================== */
+.chips.lx039 { position:relative; gap:0; padding:4px; border-radius:var(--r-pill); background:var(--ux-surface-2); box-shadow:0 0 0 1px var(--ux-line); }
+.chips.lx039 .chip { position:relative; z-index:1; flex:0 0 auto; min-height:28px; padding:0 12px; background:none; border-color:transparent;
+  border-radius:var(--r-pill); font-size:12px; font-weight:600; color:var(--ux-ink-2); transition:color .35s var(--ux-ease); }
+.chips.lx039 .chip:hover { background:none; border-color:transparent; color:var(--ux-ink); }
+.chips.lx039 .chip[aria-pressed=true] { background:none; border-color:transparent; color:var(--ux-page); }
+.chips.lx039 .chip:focus-visible { outline:2px solid var(--ux-accent); outline-offset:2px; }
+.lx039-pill { position:absolute; z-index:0; left:0; top:4px; bottom:4px; width:var(--w,72px); border-radius:var(--r-pill); background:var(--ux-ink);
+  transform:translateX(var(--x,4px)); box-shadow:0 8px 16px -10px var(--ux-shadow-strong);
+  transition:transform .5s var(--ux-spring), width .5s var(--ux-spring); pointer-events:none; }
+@media (pointer:coarse) { .chips.lx039 .chip { min-height:34px; } .chips.lx039 { padding:5px; } .lx039-pill { top:5px; bottom:5px; } }
+
+/* =====================================================================
+   #031 · Lucian UX/UI Prompt #031 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#031
+   Custom select listbox：按下字段，列表在下方生长打开，当前值打勾；方向键滑动高亮条，敲首字母直接跳转。
+   适配：接管既有原生 <select>（城市 / 设备库 / 组件），选项与选中值仍由 app.js 维护，本层只镜像并派发 change；
+         行高 46→34、圆角与字号落到项目 token；弹层生长 .45s spring、高亮滑动 .35s spring 原样保留。
+   ===================================================================== */
+.lx031 { position:relative; display:inline-flex; min-width:0; vertical-align:middle; }
+.lx031 > select { position:absolute; width:1px; height:1px; padding:0; margin:0; opacity:0; pointer-events:none; }
+.lx031-btn { display:flex; align-items:center; gap:8px; min-width:186px; max-width:300px; height:36px; padding:0 9px;
+  border:1px solid var(--ux-line); border-radius:var(--r2); background:var(--ux-surface-2); color:var(--ux-ink);
+  font-size:12.5px; font-weight:600; text-align:left; box-shadow:inset 0 0 0 1.5px transparent;
+  transition:box-shadow .25s var(--ux-ease), background-color .25s var(--ux-ease), border-color .25s var(--ux-ease); }
+.lx031-btn:hover { border-color:var(--ux-line-2); background:var(--ux-surface-3); }
+.lx031.is-open .lx031-btn { border-color:var(--ux-accent); background:var(--ux-surface); outline:0;
+  box-shadow:inset 0 0 0 1.5px var(--ux-accent), 0 0 0 4px var(--ux-accent-soft); }
+.lx031-tag { width:22px; height:22px; flex:none; border-radius:var(--r1); display:grid; place-items:center;
+  font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:0; color:var(--ux-accent-ink); background:var(--ux-accent); }
+.lx031-v { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lx031-v small { margin-left:6px; font-family:var(--mono); font-size:10.5px; font-weight:400; color:var(--ux-ink-3); }
+.lx031-car { width:14px; height:14px; flex:none; fill:none; stroke:var(--ux-ink-3); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
+  transition:transform .45s var(--ux-spring); }
+.lx031-btn[aria-expanded=true] .lx031-car { transform:rotate(180deg); }
+.lx031-list { position:absolute; z-index:45; left:0; top:calc(100% + 6px); min-width:100%; max-width:min(360px,78vw); max-height:320px; overflow:auto;
+  margin:0; padding:5px; list-style:none; border-radius:var(--r3); background:var(--ux-surface); outline:none;
+  box-shadow:0 0 0 1px var(--ux-line-2), 0 24px 48px -22px var(--ux-shadow-strong);
+  transform-origin:50% 0; opacity:0; transform:translateY(-6px) scaleY(.92); visibility:hidden;
+  transition:opacity .2s var(--ux-ease), transform .4s var(--ux-spring), visibility 0s .4s; }
+.lx031-list.is-open { opacity:1; transform:none; visibility:visible; transition:opacity .2s var(--ux-ease), transform .45s var(--ux-spring); }
+.lx031-hl { position:absolute; left:5px; right:5px; top:5px; height:34px; border-radius:var(--r2); background:var(--ux-surface-3);
+  transform:translateY(calc(var(--i,0) * 34px)); transition:transform .35s var(--ux-spring); pointer-events:none; }
+.lx031-o { position:relative; display:flex; align-items:center; gap:8px; height:34px; padding:0 8px; border-radius:var(--r2); cursor:pointer;
+  font-size:12.5px; font-weight:600; white-space:nowrap; }
+.lx031-o[hidden] { display:none; }
+.lx031-o small { margin-left:auto; padding-left:12px; font-family:var(--mono); font-size:10.5px; font-weight:400; color:var(--ux-ink-3); }
+.lx031-ck { width:14px; height:14px; flex:none; fill:none; stroke:var(--ux-accent); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;
+  opacity:0; transform:scale(.4); transition:opacity .2s, transform .4s var(--ux-spring); }
+.lx031-o[aria-selected=true] .lx031-ck { opacity:1; transform:none; }
+.lx031-none { padding:8px; font-size:12px; color:var(--ux-ink-3); }
+/* 键盘用户仍能看到原生控件：接管失败或脚本缺席时 select 原样可用 */
+.no-lx031 > select { position:static; width:auto; height:auto; opacity:1; pointer-events:auto; max-width:min(100%,300px); min-height:36px; padding:0 var(--s3); font-size:13px; }
+.no-lx031 .lx031-btn, .no-lx031 .lx031-list { display:none; }
+
+/* =====================================================================
+   #044 · Lucian UX/UI Prompt #044 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#044
+   FAQ accordion：面板平滑展开、整卡抬起，一横一竖两笔里竖笔躺平成减号。
+   适配：对象是本项目的 <details class="adv">（综合折减 / 后台字典），保留 details 的原生语义与 open 状态，
+         只在开关过程补上素材的高度展开与加号动效；抬起阴影与 spring 曲线原样保留。
+   ===================================================================== */
+details.adv.lx044 { transition:box-shadow .5s var(--ux-ease), border-color .4s var(--ux-ease); }
+details.adv.lx044[open] { box-shadow:0 22px 40px -26px var(--ux-shadow-strong); border-color:var(--ux-line-2); }
+details.adv.lx044 > summary { position:relative; padding-right:52px; }
+.lx044-pm { position:absolute; right:14px; top:50%; width:26px; height:26px; margin-top:-13px; border-radius:50%;
+  background:var(--ux-surface-2); transition:background-color .35s var(--ux-ease), transform .45s var(--ux-spring); }
+.lx044-pm::before, .lx044-pm::after { content:""; position:absolute; left:50%; top:50%; width:11px; height:2px; margin:-1px 0 0 -5.5px;
+  border-radius:2px; background:var(--ux-ink); transition:transform .5s var(--ux-spring), background-color .3s; }
+.lx044-pm::after { transform:rotate(90deg); }
+details.adv.lx044 > summary:hover .lx044-pm { transform:scale(1.1); }
+details.adv.lx044 > summary:active .lx044-pm { transform:scale(.9); }
+details.adv.lx044[open] .lx044-pm { background:var(--ux-ink); }
+details.adv.lx044[open] .lx044-pm::before, details.adv.lx044[open] .lx044-pm::after { background:var(--ux-page); }
+details.adv.lx044[open] .lx044-pm::after { transform:rotate(180deg); }
+.lx044-wrap { overflow:hidden; }
+details.adv.lx044 .sum { margin-right:22px; }
+
+/* =====================================================================
+   #435 · Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
+   Toast notifications：反馈自下方弹起，勾自绘，细时间条走完；连发叠成一叠，悬停摊开并暂停计时，横向一甩即 dismiss。
+   适配：接管的正是 app.js 原有的 flash() 提示位（#toast），舞台盒改为右下角固定栈；
+         文案为工程结论，允许两行换行并按实测高度叠放；弹起/叠放时长与曲线原样保留。
+   ===================================================================== */
+.lx435 { position:fixed; z-index:70; right:16px; bottom:16px; width:min(420px,calc(100vw - 32px)); pointer-events:none; }
+.lx435-t { position:absolute; left:0; right:0; bottom:0; min-height:56px; display:flex; align-items:center; gap:11px; padding:8px 8px 8px 14px;
+  border-radius:var(--r3); background:var(--ux-surface); box-shadow:0 0 0 1px var(--ux-line-2), 0 14px 30px -14px var(--ux-shadow-strong), 0 2px 6px -2px var(--ux-shadow);
+  transform-origin:50% 100%; transform:translate3d(var(--x,0px),var(--y,0px),0) scale(var(--s,1)); opacity:var(--o,1); pointer-events:auto;
+  transition:transform .62s cubic-bezier(.3,1.42,.52,1), opacity .3s var(--ux-ease); touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.lx435-t > * { transition:opacity .25s var(--ux-ease); }
+.lx435-t.is-back > * { opacity:0; }
+.lx435-t.is-drag { transition:opacity .3s var(--ux-ease); cursor:grabbing; }
+.lx435-ic { position:relative; flex:none; width:22px; height:22px; }
+.lx435-ic > span { position:absolute; inset:0; border-radius:50%; display:grid; place-items:center; color:var(--ux-surface);
+  transition:opacity .25s var(--ux-ease), transform .45s cubic-bezier(.34,1.6,.5,1); }
+.lx435-ic .ok { background:var(--ux-mint); }
+.lx435-ic .wn { background:var(--ux-warn); }
+.lx435-ic .er { background:var(--ux-danger); }
+.lx435-ic svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
+.lx435-ic span path.draw { stroke-dasharray:18; stroke-dashoffset:18; animation:lx435-draw .4s var(--ux-ease) .22s forwards; }
+@keyframes lx435-draw { to { stroke-dashoffset:0; } }
+.lx435-t.is-in .lx435-ic > span { animation:lx435-pop .5s cubic-bezier(.34,1.7,.5,1) .08s both; }
+@keyframes lx435-pop { from { transform:scale(.3); } }
+.lx435-tx { flex:1; min-width:0; font-size:12.5px; font-weight:600; line-height:1.45; color:var(--ux-ink); }
+.lx435-x { flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--r2); display:grid; place-items:center;
+  background:none; color:var(--ux-ink-3); transition:background-color .15s, color .15s; }
+.lx435-x:hover { background:var(--ux-surface-2); color:var(--ux-ink); }
+.lx435-x svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+.lx435-pb { position:absolute; left:14px; right:14px; bottom:0; height:2px; border-radius:2px; overflow:hidden; }
+.lx435-pb i { display:block; height:100%; border-radius:inherit; background:var(--ux-mint); opacity:.75; transform-origin:0 50%; animation:lx435-pb linear forwards; }
+.lx435-t[data-tone=warn] .lx435-pb i { background:var(--ux-warn); }
+.lx435-t[data-tone=error] .lx435-pb i { background:var(--ux-danger); }
+@keyframes lx435-pb { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+.lx435.is-paused .lx435-pb i { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) { .lx435-pb { display:none; } }
+@media (max-width:520px) { .lx435 { right:8px; bottom:8px; width:calc(100vw - 16px); } }
+@media print { .lx435, .lx031, .chips.lx039 { display:none !important; } }
