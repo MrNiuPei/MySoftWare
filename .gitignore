@@ -1,0 +1,12 @@
+# 测试/工具跑出来的暂存（node 捕获输出）
+*.out
+*.err
+
+# 依赖与本地环境
+node_modules/
+
+# 系统与编辑器噪声
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
