@@ -137,6 +137,6 @@ all.forEach(function (c) {
 console.log('比对标数 ' + all.length + '，不一致 ' + bad);
 if (!bad) {
   console.log('✓ 页面计算过程与 Excel 报告逐格一致（含 12 个月发电量/负荷/自给率）');
-  console.log('  九项校核：' + Object.keys(R.checks).map(k => R.checks[k].name + '=' + R.checks[k].text).join('，'));
+  console.log('  校核项（报告九项 + 阴雨回充）：' + Object.keys(R.checks).map(k => R.checks[k].name + '=' + R.checks[k].text).join('，'));
 }
 process.exit(bad ? 1 : 0);

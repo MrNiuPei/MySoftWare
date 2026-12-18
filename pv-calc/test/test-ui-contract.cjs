@@ -68,7 +68,7 @@ eq('每张表标注对应报告工作表', (html.match(/class="tag"/g) || []).le
 /* 2. 校核跳转目标不得悬空：目标必须是界面真实控件 id */
 const jm = app.match(/var CK_JUMP = \{([\s\S]*?)\};/);
 const targets = jm ? (jm[1].match(/'(p_[A-Za-z0-9_]+)'/g) || []).map(s => s.replace(/'/g, '')) : [];
-eq('报告九项校核各有跳转目标', targets.length, 10);
+eq('十项校核各有跳转目标', targets.length, 11);
 const dynIds = DD.defaults.params.map(x => 'p_' + x.key).concat(['p_nSeries', 'm_p', 'm_voc', 'm_vmp', 'm_imp', 'm_isc']);
 eq('跳转目标在页面中真实存在（静态或表单动态生成）', targets.filter(id => html.indexOf('id="' + id + '"') < 0 && dynIds.indexOf(id) < 0), []);
 /* 3. 事件绑定与禁用阻塞式弹窗 */
@@ -127,7 +127,7 @@ const R = PV.compute({ loads: [{ watt: 15, qty: 4, hours: 24, sim: 1 }], ghi: [4
   fDust: .95, fWeak: .9, fMppt: .98, fDcLine: .98, fCharge: .95, nDay: 3, dod: .8, fBatt: .95, fTemp: .9,
   vMod: 51.2, cMod: 100, cRateChg: .5, cRateDis: 1, vMpptMax: 150, vMpptMin: 60, iCtrl: 60, kCtrl: 1.25,
   pInv: 3000, kInvSurge: 2, kInvP: 1.2, lDc: 20, uDrop: .03, kCond: 56, kGenMin: 1, vSys: 48, vAc: 220 });
-eq('校核项齐备（报告九项）', Object.keys(R.checks).sort().join(','), 'autonomy,charge,ctrl,gen,invP,invSurge,mppt,self,voc'.split(',').sort().join(','));
+eq('校核项齐备（报告九项 + 阴雨回充）', Object.keys(R.checks).sort().join(','), 'autonomy,charge,ctrl,gen,invP,invSurge,mppt,recharge,self,voc'.split(',').sort().join(','));
 eq('校核文案用报告原词', Object.keys(R.checks).every(k => ['满足', '超限', '需扩容', '需增配', '需限流', '需增加串联', '待输入'].indexOf(R.checks[k].text) >= 0), true);
 eq('failed = hard + advisory', R.summary.failed.length, R.summary.hard.length + R.summary.advisory.length);
 eq('界面消费字段均为有限数', ['E_ac','P_peak','E_dc'].map(k => R.load[k]).every(x => typeof x === 'number' && isFinite(x)) && ['P_inst','k_gen','V_oc_arr','V_mp_arr','I_sc_arr','I_mp_arr'].every(k => isFinite(R.pv[k])) && ['E_batt','E_real','E_use','N_real','rate_chg','C_real'].every(k => isFinite(R.batt[k])), true);

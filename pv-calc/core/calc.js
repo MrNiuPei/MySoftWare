@@ -86,6 +86,7 @@
     if (!(num(i.kSurge, 0) > 0)) e.push('启动浪涌倍数必须大于 0');
     if (!(num(i.kCtrl, 0) > 0)) e.push('控制器电流安全系数必须大于 0');
     if (num(i.nDay, 0) < 0) e.push('设计自给天数不能为负');
+    if (num(i.nGap, 0) < 0) e.push('阴雨天间隔天数不能为负');
     if (num(i.dod, 1) > 1) w.push('允许放电深度 DOD 大于 1，实际电池不可用');
     var fProd = num(i.fDust, 1) * num(i.fWeak, 1) * num(i.fMppt, 1) * num(i.fDcLine, 1) * num(i.fCharge, 1);
     if (!(fProd > 0)) e.push('发电系统综合折减必须大于 0');
@@ -126,6 +127,7 @@
     var fDust = num(i.fDust, 0.95), fWeak = num(i.fWeak, 0.9), fMppt = num(i.fMppt, 0.98);
     var fDcLine = num(i.fDcLine, 0.98), fCharge = num(i.fCharge, 0.95);
     var nDay = num(i.nDay, 3), dod = num(i.dod, 0.8), fBatt = num(i.fBatt, 0.95), fTemp = num(i.fTemp, 0.9);
+    var nGap = num(i.nGap, 7);            // 阴雨天间隔天数（两段阴雨之间的晴期），0 = 不做回充校核
     var vMod = num(i.vMod, 51.2), cMod = num(i.cMod, 100);
     var capStep = num(i.capStep, 10); if (!isFinite(capStep) || capStep <= 0) capStep = 10;
     var cRateChg = num(i.cRateChg, 0.5), cRateDis = num(i.cRateDis, 1);
@@ -291,6 +293,34 @@
       rate_chg_text: !isFinite(rate_chg) ? '待输入' : (rate_chg <= cRateChg ? '满足' : '需限流'),
       rate_dis_text: !isFinite(rate_dis) ? '待输入' : (rate_dis <= cRateDis ? '满足' : '需扩容') };
 
+    /* 05 · 阴雨间隔内的回充校核（非报告口径，依据《离网太阳能电站设计计算公式手册》§3.9
+       两段阴雨天间隔法）：不仅要撑过 N_day 天连阴雨，还要在两段阴雨之间的 D_gap 天晴期
+       里把电池充满。逐量口径：
+       E_draw = E_needDay × N_day          阴雨期电池端子需交付的能量（与 F-13 同基，不含 k_margin）
+       E_re   = E_draw ÷ (η_batt × f_temp) 折回标称 SOC 需灌入电池的能量（充电效率 fCharge 已含在 η_sys）
+       ΔE     = E_gen − E_dc               晴日阵列扣掉当日负荷后的净余可充能量（E_gen 已含 η_sys，即真正入电池的电）
+       t_full = E_re ÷ ΔE                  蓄电池充满天数；ΔE ≤ 0 记为无法回充（NaN），界面出「—」并判需扩容。
+       本项只出读数与判定，不参与 E_batt / N_p / N_mod / CAPEX 反推，报告金标准不受影响。 */
+    var E_draw = E_needDay * nDay;
+    var E_re = div(E_draw, fBatt * fTemp);
+    var E_gen_avg = P_inst * PSH_avg * eta_sys / 1000;           // 年均口径日发电量（回充参考）
+    var dE_worst = E_gen - E_dc, dE_avg = E_gen_avg - E_dc;      // 晴日净余可充能量 kWh/日
+    var gapOn = nGap > 0;
+    var tFull = !isFinite(E_re) ? NaN : (E_re <= 0 ? 0 : (dE_worst > 0 ? E_re / dE_worst : NaN));
+    var tFullAvg = !isFinite(E_re) ? NaN : (E_re <= 0 ? 0 : (dE_avg > 0 ? E_re / dE_avg : NaN));
+    var tFullText = !gapOn ? '不适用' : (!isFinite(E_re) ? '待输入' : (E_re <= 0 ? '满足'
+      : (!isFinite(tFull) ? '需扩容' : (tFull <= nGap ? '满足' : '需扩容'))));
+    var rcNote = !gapOn ? '阴雨天间隔天数填 0，不做回充校核'
+      : (!isFinite(E_re) ? '待输入'
+        : (E_re <= 0 ? '无阴雨自给需求（N_day = 0），不涉及回充'
+          : (!isFinite(tFull) ? '晴日无回充余量（E_gen ' + round(E_gen, 2) + ' ≤ E_dc ' + round(E_dc, 2) + ' kWh/日），间隔 ' + round(nGap, 0) + ' 天内充不满，需增大阵列或缩短设计自给天数'
+            : '阴雨 ' + round(nDay, 1) + ' 天放出 ' + round(E_draw, 2) + ' kWh → 需回灌 ' + round(E_re, 2) + ' kWh；晴日净余 ' + round(dE_worst, 2) + ' kWh/日，最差月 ' + round(tFull, 2) + ' 天充满（年均口径 ' + round(tFullAvg, 2) + ' 天）· 给定间隔 ' + round(nGap, 0) + ' 天'
+               + (isFinite(tFull) && tFull > nGap ? '；间隔内充不满，建议增大阵列功率或缩短设计自给天数' : ''))));
+    batt.N_gap = nGap; batt.E_draw = E_draw; batt.E_re = E_re;
+    batt.E_gen_avg = E_gen_avg; batt.dE_worst = dE_worst; batt.dE_avg = dE_avg;
+    batt.t_full = tFull; batt.t_full_avg = tFullAvg; batt.t_full_text = tFullText;
+    batt.recover_pct_day = div(100, tFull); batt.recharge_note = rcNote;
+
     /* 06 · 设备选型：控制器 / 逆变器 / 线缆与保护器件 */
     var I_req = I_sc_arr * kCtrl;                                 // F-16 D9 所需控制器总电流
     var N_ctrl = roundup(div(I_req, iCtrl), 0);                    // F-16 D10 控制器台数
@@ -334,7 +364,7 @@
     var cost = { items: bom, CAPEX: CAPEX, c_pv: div(CAPEX, P_inst), c_bat: div(CAPEX, E_real),
       E_year: yGen, E_load: yLoad, k_year: div(yGen, yLoad) };
 
-    /* 汇总看板 · 设计校核结论（九项，判据文案与报告一致） */
+    /* 汇总看板 · 设计校核结论（报告九项 + 回充一项，判据文案与报告一致） */
     var checks = {
       gen: { name: '最差月发电裕度', value: k_gen, limit: kGenMin, op: '≥',
         rule: '≥ ' + round(kGenMin, 2), pass: isFinite(k_gen) && k_gen >= kGenMin,
@@ -344,6 +374,12 @@
         rule: '≥ ' + round(nDay, 0) + ' 天', pass: isFinite(N_real) && N_real >= nDay,
         text: !isFinite(N_real) ? '待输入' : (N_real >= nDay ? '满足' : '需扩容'),
         why: '实际交流可用容量 ÷ 日耗电量' },
+      recharge: { name: '阴雨天间隔内回充 (天)', value: tFull, limit: nGap, op: '≤',
+        rule: gapOn ? '≤ ' + round(nGap, 0) + ' 天' : '间隔 0 天，不校核',
+        pass: !gapOn || (isFinite(tFull) && tFull <= nGap),
+        text: tFullText,
+        why: 'E_re ÷ (E_gen − E_dc)，手册 §3.9 要求短晴期内充满'
+          + (gapOn && dE_worst <= 0 ? '；当前晴日无回充余量（E_gen ≤ E_dc），需增大阵列' : '') },
       voc: { name: '阵列开路电压 (V)', value: V_oc_arr, limit: vMpptMax, op: '≤',
         rule: '≤ ' + round(vMpptMax, 0) + ' V', pass: V_oc_arr <= vMpptMax,
         text: V_oc_arr > vMpptMax ? '超限' : '满足', why: '极端低温下开路电压不得超限' },
@@ -390,6 +426,7 @@
       P_inst_kW: round(pv.P_inst_kW, 2), pvConfig: Ns + ' 串 × ' + Np + ' 并', pvCount: N_mod,
       E_real: round(E_real, 2), battConfig: bNs + ' 串 × ' + bNp + ' 并', battCount: bTotal,
       N_real: round(N_real, 2), k_gen: round(k_gen, 3), CAPEX: round(CAPEX, 0),
+      nGap: nGap, t_full: isFinite(tFull) ? round(tFull, 2) : NaN,
       pInvText: round(P_cont, 0) + ' W 持续 / ' + round(P_sur_cap, 0) + ' W 浪涌',
       failed: failed, hard: hard, advisory: advisory
     };
@@ -403,6 +440,7 @@
       load: load, res: res, pv: pv, batt: batt, dev: dev, cost: cost, monthly: monthly,
       checks: checks, kpi: kpi, summary: summary, sizing: sizing,
       inputs: { kind: kind, psh: PSH_d, PSH_d: PSH_d, etaSys: eta_sys, dod: dod, nDay: nDay, vSys: vSys,
+        nGap: nGap,
         kSim: kSim, kMargin: kMargin, worstMonth: res.worstMonth, mode: res.mode }
     };
   }

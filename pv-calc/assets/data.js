@@ -1,6 +1,6 @@
 /* 自动生成，勿手改：源在 data/*.json，重跑 node tools/build-data.cjs */
 window.PV_DATA = {
- "built": "2026-12-12",
+ "built": "2026-12-18",
  "sources": {
   "cities": {
    "file": "data/cities.json",
@@ -40,7 +40,7 @@ window.PV_DATA = {
   },
   "defaults": {
    "file": "data/defaults.json",
-   "rows": 43,
+   "rows": 44,
    "source": "与《离网光伏电池设备计算报告.xlsx》01_输入参数 / 03_辐照修正 / 07_成本与BOM 一致；电压平台为市售成品电池常规出厂档",
    "caveat": "改这里即改全局默认，界面与模板都会跟随；辐照与单价为示例值，正式项目须按现场与询价覆盖"
   }
@@ -3211,7 +3211,7 @@ window.PV_DATA = {
     "unit": "见各项 unit 字段",
     "source": "与《离网光伏电池设备计算报告.xlsx》01_输入参数 / 03_辐照修正 / 07_成本与BOM 一致；电压平台为市售成品电池常规出厂档",
     "caveat": "改这里即改全局默认，界面与模板都会跟随；辐照与单价为示例值，正式项目须按现场与询价覆盖",
-    "updated": "2026-12-12"
+    "updated": "2026-12-18"
    },
    "params": [
     {
@@ -3459,6 +3459,16 @@ window.PV_DATA = {
      "min": 0,
      "max": 15,
      "hint": "连续无有效辐照的保障天数，运维困难的高点取 3~7 天",
+     "section": "batt"
+    },
+    {
+     "key": "nGap",
+     "label": "阴雨天间隔天数 D_gap",
+     "unit": "天",
+     "value": 7,
+     "min": 0,
+     "max": 60,
+     "hint": "两段连阴雨之间可用于回充的晴期天数（《离网太阳能电站设计计算公式手册》§3.9 口径）。只出充满天数与判定，不参与电池与阵列容量反推；填 0 = 不做回充校核",
      "section": "batt"
     },
     {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="离网光伏供电选型计算器：负荷清单→辐照资源→光伏阵列→储能电池→设备选型→成本 BOM，逐表对齐《离网光伏电池设备计算报告.xlsx》含九项设计校核。纯前端，双击离线可用。">
+<meta name="description" content="离网光伏供电选型计算器：负荷清单→辐照资源→光伏阵列→储能电池→设备选型→成本 BOM，逐表对齐《离网光伏电池设备计算报告.xlsx》，含九项报告校核与阴雨间隔回充校核（共十项）。纯前端，双击离线可用。">
 <title>离网光伏选型计算器 · 方案工作台（对齐计算报告七表）</title>
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/lucian.css">
@@ -29,7 +29,7 @@
 </defs></svg>
 
 <header class="top">
-  <div class="brand"><svg class="ico " aria-hidden="true"><use href="#i-pv"></use></svg><div><h1>离网光伏选型计算器</h1><div class="sub" id="dataStamp">负荷 → 辐照 → 阵列 → 储能 → 选型 → 成本 · 含九项设计校核</div></div></div>
+  <div class="brand"><svg class="ico " aria-hidden="true"><use href="#i-pv"></use></svg><div><h1>离网光伏选型计算器</h1><div class="sub" id="dataStamp">负荷 → 辐照 → 阵列 → 储能 → 选型 → 成本 · 含十项设计校核</div></div></div>
   <div class="top-tools no-print">
     <label class="sr" for="citySel">项目城市</label>
     <select id="citySel" aria-label="项目城市"></select>
@@ -184,7 +184,7 @@
     <section class="card"><header><h2>直流电压窗口</h2></header><div class="body" id="ruler"></div></section>
     <section class="card"><header><h2>能量流向</h2></header><div class="body" id="flow"></div></section>
     <p class="hint" id="storeNote" hidden></p>
-    <p class="hint">口径（同《离网光伏电池设备计算报告.xlsx》）：E_ac = Σ(P×数量×时长×同时系数)÷1000；E_dc = E_ac ÷ (η_inv × η_wire) × k_margin（标 DC 的直供负荷只除 η_wire，全 DC 时不再计逆变损耗并隐藏交流侧参数）；PSH' = 水平面日均辐照 × 倾角修正系数，设计取最不利月；P_inst 由 P_req = E_dc×1000 ÷ (PSH_d × η_sys) 反推后向上取整；E_batt = E_ac × N_day ÷ (η_inv × η_wire × DOD × η_batt × f_temp)；控制器按 I_sc×1.25、逆变器按峰值×1.2 与浪涌倍数校核；电缆 S = 2LI ÷ (56·ΔU)。</p>
+    <p class="hint">口径（同《离网光伏电池设备计算报告.xlsx》）：E_ac = Σ(P×数量×时长×同时系数)÷1000；E_dc = E_ac ÷ (η_inv × η_wire) × k_margin（标 DC 的直供负荷只除 η_wire，全 DC 时不再计逆变损耗并隐藏交流侧参数）；PSH' = 水平面日均辐照 × 倾角修正系数，设计取最不利月；P_inst 由 P_req = E_dc×1000 ÷ (PSH_d × η_sys) 反推后向上取整；E_batt = E_ac × N_day ÷ (η_inv × η_wire × DOD × η_batt × f_temp)；控制器按 I_sc×1.25、逆变器按峰值×1.2 与浪涌倍数校核；电缆 S = 2LI ÷ (56·ΔU)。另列一项非报告口径的阴雨回充校核（依《离网太阳能电站设计计算公式手册》§3.9 两段阴雨天间隔法）：需回灌能量 E_re = E_needDay × N_day ÷ (η_batt × f_temp)，晴日净余 ΔE = E_gen − E_dc，蓄电池充满天数 t_full = E_re ÷ ΔE，与「阴雨天间隔天数」比较；该项只出读数，不改电池与阵列容量。</p>
   </aside>
 </div>
 </div>

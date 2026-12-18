@@ -2,7 +2,7 @@
    金标准测试：断言计算内核复现《离网光伏电池设备计算报告.xlsx》的计算链。
    期望值取自该文件保存的公式结果（openpyxl data_only 读出的缓存值），非推测。
    覆盖 01 输入 → 02 负荷 → 03 辐照 → 04 阵列 → 05 储能 → 06 选型 → 07 成本
-   与汇总看板的 9 项设计校核。运行： node test/test-report-parity.cjs
+   与汇总看板的 9 项报告校核（另含第 10 项阴雨间隔回充，见 test-rainy-recharge.cjs）。运行： node test/test-report-parity.cjs
    ===================================================================== */
 'use strict';
 const path = require('path');
@@ -63,6 +63,7 @@ const rpt = {
   bom: BOM
 };
 const cl = o => JSON.parse(JSON.stringify(o));
+const round4 = x => Math.round(x * 1e4) / 1e4;
 const R = PV.compute(cl(rpt));
 
 /* ---- 02_负荷分析 ---- */
@@ -180,7 +181,7 @@ eq('看板 系统总投资', R.kpi.CAPEX, 71730);
 
 /* ---- 汇总看板 · 9 项设计校核 ---- */
 const ck = R.checks;
-eq('校核项与报告同序同数', Object.keys(ck), ['gen', 'autonomy', 'voc', 'mppt', 'ctrl', 'invP', 'invSurge', 'charge', 'self']);
+eq('报告九项仍同序，回充紧随储能自给', Object.keys(ck), ['gen', 'autonomy', 'recharge', 'voc', 'mppt', 'ctrl', 'invP', 'invSurge', 'charge', 'self']);
 eq('最差月发电裕度校核', [ck.gen.value, ck.gen.pass, ck.gen.text], [1.19172117915236, true, '满足']);
 eq('储能自给天数校核', [ck.autonomy.value, ck.autonomy.pass, ck.autonomy.text], [3.15824227801482, true, '满足']);
 eq('阵列开路电压校核', [ck.voc.value, ck.voc.limit, ck.voc.text], [109.3608, 150, '满足']);
@@ -190,7 +191,10 @@ eq('逆变器持续功率校核', [ck.invP.value, ck.invP.limit, ck.invP.text], 
 eq('逆变器浪涌能力校核', [ck.invSurge.value, ck.invSurge.limit, ck.invSurge.text], [6000, 1523.2, '满足']);
 eq('电池充电倍率校核', [ck.charge.value, ck.charge.limit, ck.charge.text], [0.0873333333333334, 0.5, '满足']);
 eq('全年发电自给率校核', [ck.self.value, ck.self.pass, ck.self.text], [1.62734640043399, true, '满足']);
-eq('汇总全部通过', [R.summary.failed.length, R.summary.hard.length], [0, 0]);
+eq('报告九项全通过（硬性零越限）', [R.summary.failed.filter(k => k !== 'recharge').length, R.summary.hard.length], [0, 0]);
+eq('阴雨间隔回充按默认 7 天判需留意', [R.checks.recharge.pass, R.checks.recharge.text], [false, '需扩容']);
+eq('充满天数 15.25 天 / 年均 4.67 天', [round4(R.batt.t_full), round4(R.batt.t_full_avg)], [15.2512, 4.6679]);
+eq('回充属建议项不属硬性', R.summary.advisory.indexOf('recharge') >= 0, true);
 
 /* ---- 取值规则：取整语义与边界防御 ---- */
 const t1 = cl(rpt); t1.tMin = 25; t1.ghi = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]; t1.tilf = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];

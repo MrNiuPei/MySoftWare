@@ -118,7 +118,7 @@ function input() {
     module: { p: n(m.p, 550), voc: n(m.voc, 49.8), vmp: n(m.vmp, 41.9), imp: n(m.imp, 13.1), isc: n(m.isc, 14),
       betaVoc: n(m.betaVoc, -.0028), betaVmp: n(m.betaVmp, -.0035), betaIsc: n(m.betaIsc, .0005) },
     fDust: n(q.fDust, .95), fWeak: n(q.fWeak, .9), fMppt: n(q.fMppt, .98), fDcLine: n(q.fDcLine, .98), fCharge: n(q.fCharge, .95),
-    battChem: String(q.battChem || 'LiFePO4'), nDay: n(q.nDay, 3), dod: n(q.dod, .8), fBatt: n(q.fBatt, .95), fTemp: n(q.fTemp, .9),
+    battChem: String(q.battChem || 'LiFePO4'), nDay: n(q.nDay, 3), nGap: n(q.nGap, 7), dod: n(q.dod, .8), fBatt: n(q.fBatt, .95), fTemp: n(q.fTemp, .9),
     vMod: n(q.vMod, 51.2), cMod: n(q.cMod, 100), capStep: n(q.capStep, 10), cRateChg: n(q.cRateChg, .5), cRateDis: n(q.cRateDis, 1),
     vMpptMax: n(q.vMpptMax, 150), vMpptMin: n(q.vMpptMin, 60), iCtrl: n(q.iCtrl, 60), kCtrl: n(q.kCtrl, 1.25),
     pInv: n(q.pInv, 3000), kInvSurge: n(q.kInvSurge, 2), kInvP: n(q.kInvP, 1.2),
@@ -306,7 +306,7 @@ function renderParams() {
       + mfield('betaIsc', 'I_sc 温度系数 β_Isc', '/℃', '填正值，如 0.0005；高温抬升短路电流');
   }
   var bm = $('#battMeta');
-  if (bm) bm.textContent = '自给 ' + fmt(n(state.params.nDay, 0), 1) + ' 天 · DOD ' + fmt(n(state.params.dod, 0), 2) + ' · ' + (CN[String(state.params.battChem)] || '磷酸铁锂');
+  if (bm) bm.textContent = '自给 ' + fmt(n(state.params.nDay, 0), 1) + ' 天 · 阴雨间隔 ' + fmt(n(state.params.nGap, 0), 0) + ' 天 · DOD ' + fmt(n(state.params.dod, 0), 2) + ' · ' + (CN[String(state.params.battChem)] || '磷酸铁锂');
   var dm = $('#devMeta');
   if (dm) dm.textContent = '控制器 ' + fmt(n(state.params.iCtrl, 0), 0) + ' A / ' + fmt(n(state.params.vMpptMax, 0), 0) + ' V · 逆变器 ' + fmt(n(state.params.pInv, 0), 0) + ' W';
   $$('[data-mode]').forEach(function (b) { var on = b.dataset.mode === state.pshMode; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
@@ -339,7 +339,9 @@ function renderResults(R) {
   var k = [['日交流耗电量 E_ac', fmt(R.kpi.E_ac, 3), 'kWh/日'], ['直流侧日需电量 E_dc', fmt(R.kpi.E_dc, 3), 'kWh/日'],
     ['光伏装机容量', fmt(R.kpi.P_inst_kW, 2), 'kWp'], ['组件总块数', fmt(R.kpi.N_mod, 0), '块'],
     ['电池标称容量', fmt(R.kpi.E_real, 2), 'kWh'], ['实际自给天数', fmt(R.kpi.N_real, 2), '天'],
-    ['最差月发电裕度', fmt(R.kpi.k_gen, 3), '倍'], ['系统总投资', fmt(R.kpi.CAPEX, 0), '¥']];
+    ['最差月发电裕度', fmt(R.kpi.k_gen, 3), '倍'],
+    ['蓄电池充满天数', isFinite(R.batt.t_full) ? fmt(R.batt.t_full, 2) : '不能回充', '天'],
+    ['系统总投资', fmt(R.kpi.CAPEX, 0), '¥']];
   $('#kpis').innerHTML = '<div class="hint">汇总看板 · 关键指标</div>' + k.map(function (x) {
     return '<div class="kpi"><span class="lab">' + x[0] + '</span><span class="val num">' + x[1] + '<span class="u"> ' + x[2] + '</span></span></div>';
   }).join('');
@@ -349,7 +351,8 @@ function renderResults(R) {
     cls: R.checks.gen.pass ? 'ok' : 'warn', bt: '最差月裕度 ' + fmt(R.pv.k_gen, 2) + ' 倍' });
   cards.push({ ic: 'batt', hd: '储能电池', big: fmt(R.batt.E_real, 2), u: 'kWh',
     cfg: R.batt.N_s + ' 串 × ' + R.batt.N_p + ' 并 · ' + fmt(R.batt.V_mod, 1) + ' V ' + fmt(R.batt.C_real, 0) + ' Ah（设计 ' + fmt(R.batt.C_design, 0) + ' Ah）',
-    cls: R.checks.autonomy.pass ? 'ok' : 'warn', bt: '可用 ' + fmt(R.batt.E_use, 2) + ' kWh · 自给 ' + fmt(R.batt.N_real, 2) + ' 天' });
+    cls: (R.checks.autonomy.pass && R.checks.recharge.pass) ? 'ok' : 'warn',
+    bt: '可用 ' + fmt(R.batt.E_use, 2) + ' kWh · 自给 ' + fmt(R.batt.N_real, 2) + ' 天 · 充满 ' + (isFinite(R.batt.t_full) ? fmt(R.batt.t_full, 1) + ' 天' : '不能回充') });
   cards.push({ ic: 'inv', hd: '逆变器 + 控制器', big: fmt(R.dev.pInv, 0), u: ' W',
     cfg: '持续需求 ' + fmt(R.dev.P_cont, 0) + ' W · 浪涌 ' + fmt(R.dev.P_sur_cap, 0) + ' W · 控制器 ' + R.dev.N_ctrl + ' 台 × ' + fmt(R.dev.iCtrl, 0) + ' A',
     cls: (R.checks.invP.pass && R.checks.invSurge.pass && R.checks.ctrl.pass) ? 'ok' : 'warn', bt: invVLabel() + ' V DC 输入' });
@@ -370,7 +373,8 @@ function renderResults(R) {
     + ' kWh × ' + R.batt.N_total + ' 组 = 实配 ' + fmt(R.batt.E_real, 2) + ' kWh / ' + fmt(R.batt.C_real, 0)
     + ' Ah → 设计容量取整为 ' + fmt(R.batt.C_design, 0) + ' Ah（' + fmt(R.batt.capStep, 0) + ' 的倍数，需 ' + fmt(R.batt.N_p_design, 0) + ' 并）· 交流可用 '
     + fmt(R.batt.E_use, 2) + ' kWh · 充电 ' + fmt(R.batt.rate_chg, 3) + ' C、峰值放电 '
-    + fmt(R.batt.rate_dis, 3) + ' C';
+    + fmt(R.batt.rate_dis, 3) + ' C · 阴雨间隔内充满需 ' + (isFinite(R.batt.t_full) ? fmt(R.batt.t_full, 2) + ' 天' : '∞（晴日无回充余量）')
+    + '（年均口径 ' + (isFinite(R.batt.t_full_avg) ? fmt(R.batt.t_full_avg, 2) + ' 天' : '不能回充') + '）';
   var dd = $('#devDerived');
   if (dd) dd.innerHTML = '控制器需求 ' + fmt(R.dev.I_req, 1) + ' A（I_sc × ' + fmt(R.dev.k_i, 2) + '）→ ' + R.dev.N_ctrl
     + ' 台 × ' + fmt(R.dev.iCtrl, 0) + ' A · 逆变器持续需求 ' + fmt(R.dev.P_cont, 0) + ' W、浪涌需求 ' + fmt(R.dev.P_surge * 1000, 0)
@@ -385,10 +389,10 @@ function invVLabel() {
   var r = (lastSizing && lastSizing.rows.filter(function (x) { return Math.abs(x.vNom - v) < 0.05; })[0]) || null;
   return r ? String(r.vClass) : fmt(v, 1);
 }
-/* ---- 汇总看板 · 九项设计校核 ---- */
+/* ---- 汇总看板 · 十项设计校核（报告九项 + 阴雨间隔回充） ---- */
 var CK_JUMP = { gen: 'p_kMargin', autonomy: 'p_nDay', voc: 'p_vMpptMax', mppt: 'p_vMpptMin',
-  ctrl: 'p_iCtrl', invP: 'p_pInv', invSurge: 'p_kInvSurge', charge: 'p_cMod', self: 'p_kGenMin', window: 'p_vMpptMax' };
-var CK_DEC = { gen: 3, autonomy: 2, voc: 1, mppt: 1, ctrl: 1, invP: 0, invSurge: 0, charge: 3, self: 3, window: 0 };
+  recharge: 'p_nGap', ctrl: 'p_iCtrl', invP: 'p_pInv', invSurge: 'p_kInvSurge', charge: 'p_cMod', self: 'p_kGenMin', window: 'p_vMpptMax' };
+var CK_DEC = { gen: 3, autonomy: 2, recharge: 2, voc: 1, mppt: 1, ctrl: 1, invP: 0, invSurge: 0, charge: 3, self: 3, window: 0 };
 function renderChecks(R) {
   var fails = [], warns = [], pass = 0;
   Object.keys(R.checks).forEach(function (key) {
@@ -418,7 +422,10 @@ function verdict(R, nf, nw) {
   if (nf) return ic('x', 's') + ' <b style="color:var(--danger)">方案需调整</b> · ' + nf + ' 项电气校核越限，改串数或设备规格';
   if (nw) return ic('warn', 's') + ' <b style="color:var(--warning)">可行但需扩容</b> · ' + nw + ' 项未达判据，其余通过';
   if (!(R.load.E_ac > 0)) return ic('info', 's') + ' 等待输入负载清单';
-  return ic('check', 's') + ' <b style="color:var(--success)">九项校核全部满足</b> · 可出设备清单';
+  var keys = Object.keys(R.checks).filter(function (k) { return k !== 'window'; });
+  var na = keys.filter(function (k) { return R.checks[k].text === '不适用'; }).length;
+  return ic('check', 's') + ' <b style="color:var(--success)">' + (keys.length - na) + ' 项校核全部满足'
+    + (na ? '</b> · 另 ' + na + ' 项不适用（阴雨天间隔天数填 0）' : '</b>') + ' · 可出设备清单';
 }
 
 /* ---- 汇总对照：把 02~07 表的计算过程逐行摊开（表 / 项目 / 符号 / 数值 / 单位 / 公式依据） ---- */
@@ -488,6 +495,10 @@ function traceRows(R) {
   row('05_储能电池', '按设计容量模组并数', 'N_p\'', fmt(B.N_p_design, 0), '组', 'ROUNDUP(C_design ÷ 单模组 ' + fmt(B.C_mod, 0) + ' Ah) → ' + B.design_note);
   row('05_储能电池', '实际交流可用容量', 'E_use', fmt(B.E_use, 2), 'kWh', 'E_real × DOD × η_batt × f_temp × η_inv × η_wire');
   row('05_储能电池', '实际自给天数', 'N_real', fmt(B.N_real, 2), '天', 'F-15 E_use ÷ E_ac → ' + B.N_real_text);
+  row('05_储能电池', '阴雨天间隔天数', 'D_gap', fmt(B.N_gap, 1), '天', '引用 01 输入参数；两段阴雨之间的晴期（手册 §3.9，非报告口径）');
+  row('05_储能电池', '阴雨期电池放出 / 需回灌', 'E_draw / E_re', fmt(B.E_draw, 2) + ' / ' + fmt(B.E_re, 2), 'kWh', 'E_draw = E_needDay × N_day；E_re = E_draw ÷ (η_batt × f_temp)');
+  row('05_储能电池', '晴日净余可充能量', 'ΔE', fmt(B.dE_worst, 3) + ' / ' + fmt(B.dE_avg, 3), 'kWh/日', 'E_gen − E_dc（最差月 / 年均口径）');
+  row('05_储能电池', '蓄电池充满天数', 't_full', fmt(B.t_full, 2) + ' / ' + fmt(B.t_full_avg, 2), '天', 'E_re ÷ ΔE（最差月 / 年均）→ 与间隔 ' + fmt(B.N_gap, 0) + ' 天比：' + B.t_full_text + '。' + B.recharge_note);
   row('05_储能电池', '持续 / 峰值放电电流', 'I_dis / I_pk', fmt(B.I_dis, 1) + ' / ' + fmt(B.I_pk, 1), 'A', 'E_ac×1000÷24÷V_sys÷η_inv / P_peak×1000÷V_sys÷η_inv');
   row('05_储能电池', '最大充电电流', 'I_chg', fmt(B.I_chg, 1), 'A', '引用 04 阵列 I_mp_arr');
   row('05_储能电池', '充电 / 放电倍率', 'rate', fmt(B.rate_chg, 3) + ' / ' + fmt(B.rate_dis, 3), 'C', 'I ÷ C_real → ' + B.rate_chg_text + ' / ' + B.rate_dis_text);
