@@ -95,7 +95,8 @@ eq('自给 0 天则无需回充，充满 0 天', nd0.batt.t_full, 0);
 const empty = PV.compute({ loads: [], ghi: [0,0,0,0,0,0,0,0,0,0,0,0], nDay: 3, nGap: 7 });
 eq('空负荷不抛异常', typeof empty.batt.t_full, 'number');
 /* ---- 5. 数据层参数 ---- */
-const DEF = JSON.parse(fs.readFileSync(path.join(root, 'data', 'defaults.json'), 'utf8')).params;
+const DEFJSON = JSON.parse(fs.readFileSync(path.join(root, 'data', 'defaults.json'), 'utf8'));
+const DEF = DEFJSON.params;
 const gp = DEF.filter(x => x.key === 'nGap')[0];
 eq('参数表含 nGap', !!gp, true);
 eq('nGap 落在储能分区', gp.section, 'batt');
@@ -113,5 +114,33 @@ eq('储能派生行给出回充读数', /充满需/.test(app) && /间隔/.test(a
 eq('结论行按实际校核项数说话', /项校核全部满足/.test(app) && !/九项校核全部满足/.test(app), true);
 eq('页头与描述同步为十项', (html.match(/十项设计校核|十项校核/g) || []).length >= 1, true);
 eq('新增文案无外链', /https?:\/\/(?!www\.w3\.org)/.test(app), false);
+/* ---- 7. 按气候区给建议出厂值 ---- */
+eq('内核导出 suggestGap', typeof PV.suggestGap, 'function');
+const GAP = DEFJSON.gapSuggest;
+eq('数据层有 gapSuggest 段', !!GAP && !!GAP.byRegion, true);
+eq('档位表标注来源与免责', !!(GAP.source && GAP.caveat), true);
+eq('四川盆地取 3 天', PV.suggestGap('SCP', 3.1, 'annual', GAP), 3);
+eq('长江中下游取 5 天', PV.suggestGap('YRD', 4.0, 'annual', GAP), 5);
+eq('华南沿海取 5 天', PV.suggestGap('SCB', 4.2, 'annual', GAP), 5);
+eq('华北取 10 天', PV.suggestGap('NC', 4.5, 'annual', GAP), 10);
+eq('西北取 12 天', PV.suggestGap('NW', 5.1, 'annual', GAP), 12);
+eq('青藏取 12 天', PV.suggestGap('QT', 6.4, 'annual', GAP), 12);
+eq('云贵高原基础 8 天（昆明）', PV.suggestGap('YGP', 4.9, 'annual', GAP), 8);
+eq('低辐照覆盖为 4 天（贵阳）', PV.suggestGap('YGP', 3.0, 'annual', GAP), 4);
+eq('低辐照覆盖不把四川盆地抬高', PV.suggestGap('SCP', 3.1, 'annual', GAP), 3);
+eq('库外气候区回落 7 天', PV.suggestGap('XX', 4.0, 'annual', GAP), 7);
+eq('缺辐照值时按气候区取', PV.suggestGap('NC', NaN, 'annual', GAP), 10);
+eq('冬季加权 NC 10→13', PV.suggestGap('NC', 4.5, 'winter', GAP), 13);
+eq('冬季加权封顶 15（NW）', PV.suggestGap('NW', 5.1, 'winter', GAP), 15);
+eq('档位可整表替换（改数据不改代码）', PV.suggestGap('NC', 4.5, 'annual', { byRegion: { NC: 9 }, fallback: 7, winterShift: 0, cap: 15 }), 9);
+eq('建议值不越过输入区间', (function (v) { return v >= 0 && v <= 60; })(PV.suggestGap('NC', 4.5, 'winter', GAP)), true);
+
+/* ---- 8. 城市联动与手改保护 ---- */
+eq('出厂 nGap 回落值等于 gapSuggest.fallback', DEF.filter(x => x.key === 'nGap')[0].value, GAP.fallback);
+eq('切换口径会重算建议间隔', /syncGapFromCity\(/.test(app), true);
+eq('城市联动读 region 与 annual', /\.region/.test(app) && /\.annual/.test(app), true);
+eq('手改后不被城市覆盖（_gapAuto 门）', /_gapAuto/.test(app), true);
+eq('有取建议按钮', /gapSug/.test(app) && html.indexOf('id="gapSug"') >= 0, true);
+eq('储能卡提示写明非实测档位', /经验档位|非实测|典型/.test(app + JSON.stringify(GAP.caveat)), true);
 console.log('\n阴雨间隔回充测试： ' + pass + ' 通过, ' + fail + ' 失败');
 process.exit(fail ? 1 : 0);

@@ -62,8 +62,31 @@ function syncTiltFromCity(force) {
   if (c && isFinite(n(c.lat, NaN))) { state.params.lat = c.lat; if (force) state.params._tiltAuto = true; }
   state.tiltMode = state.tiltMode || state.params.tiltMode || 'annual';
   if (state.params._tiltAuto !== false) state.params.tilt = window.PVCalc.suggestTilt(state.params.lat, state.tiltMode, state.params.tiltShift);
+  if (state.params._gapAuto !== false) state.params.nGap = gapSuggest();
   else renderTiltSug();
 }
+/* 阴雨间隔建议值：按城市库 region 气候区取经验档位（表在 defaults.gapSuggest，可改数据不改代码）。
+   换城市自动跟随；手改过 nGap 就固定手值并给「取建议」按钮 —— 与倾角同一套联动规则。 */
+function gapTable() { return (DD.defaults && DD.defaults.gapSuggest) || {}; }
+var GAP_CN = { SCP: '四川盆地', YGP: '云贵高原', YRD: '长江中下游', SCB: '华南沿海', NC: '华北东北', NW: '西北', QT: '青藏' };
+function gapSuggest(mode) {
+  var c = cityByName(state.city), g = gapTable(), m = mode || state.tiltMode || 'annual';
+  return window.PVCalc.suggestGap(c && c.region ? c.region : '', c ? c.annual : NaN, m, g);
+}
+function syncGapFromCity(force) {
+  if (force) state.params._gapAuto = true;
+  if (state.params._gapAuto !== false) state.params.nGap = gapSuggest();
+}
+function renderGapSug() {
+  var gs = $('#gapSug'); if (!gs) return;
+  var g = gapTable(), c = cityByName(state.city);
+  var sug = gapSuggest(), cur = n(state.params.nGap, NaN);
+  var where = c ? (esc(c.name) + ' · ' + (GAP_CN[c.region] || c.region || '未分区') + '（年均辐照 ' + fmt(n(c.annual, 0), 2) + ' kWh/m²·日）') : '库外地点 · 按回落档位';
+  gs.innerHTML = where + ' · 建议晴期 <b>' + sug + ' 天</b>，当前 <b>' + (isFinite(cur) ? fmt(cur, 0) : '—') + ' 天</b>'
+    + (isFinite(cur) && Math.abs(cur - sug) < 0.01 ? '' : ' · <button class="jump" type="button" data-act="gapSug">取建议 ' + sug + ' 天 →</button>')
+    + '<br>该档位为<b>经验值</b>（非实测阴雨统计）：低辐照站点自动收紧到 ' + fmt(n(g.lowIrradianceGap, 4), 0) + ' 天，冬季加权口径 +' + fmt(n(g.winterShift, 3), 0) + ' 天并封顶 ' + fmt(n(g.cap, 15), 0) + ' 天。有当地连阴雨日数资料时请直接手改。';
+}
+
 function seedRes(city, pv) {
   var tf = tiltItems().map(function (t) { return n(t.value, 1); });
   while (tf.length < 12) tf.push(1);
@@ -92,6 +115,9 @@ function applyPreset(st, pv) {
   if (pc && (!pv.params || pv.params.lat === undefined)) st.params.lat = pc.lat;
   /* 模板指定了倾角就按模板走，没指定就按纬度取建议并保持自动 */
   st.params._tiltAuto = !(pv.params && pv.params.tilt !== undefined);
+  /* 阴雨间隔同理：模板给了就用模板值，没给就按模板城市的气候区取建议 */
+  st.params._gapAuto = !(pv.params && pv.params.nGap !== undefined);
+  if (st.params._gapAuto) st.params.nGap = window.PVCalc.suggestGap((cityByName(st.city) || {}).region || '', (cityByName(st.city) || {}).annual, st.tiltMode || 'annual', (DD.defaults && DD.defaults.gapSuggest) || {});
   if (st.params._tiltAuto) st.params.tilt = window.PVCalc.suggestTilt(st.params.lat);
   if (pv.module) st.module = moduleFromCatalog(pv.module);
   st.res = seedRes(cityByName(st.city), pv);
@@ -273,6 +299,7 @@ function applyTiltMode(mode) {
   if (state.params._tiltAuto !== false) {
     state.params.tilt = window.PVCalc.suggestTilt(state.params.lat, mode, state.params.tiltShift);
   }
+  if (state.params._gapAuto !== false) state.params.nGap = gapSuggest(mode);
   renderParams(); recompute();
 }
 function tiltSuggest(mode) {
@@ -296,6 +323,7 @@ function renderParams() {
     }).map(function (x) { return fieldHTML(x, 'p_' + x.key); }).join('');
   });
   renderTiltSug();
+  renderGapSug();
   var note = $('#acNote');
   if (note) note.innerHTML = noAc ? '负荷清单<b>全为直流设备</b>，已隐藏交流侧参数（' + hidden.join('、')
     + '）；逆变器两项校核标注「不适用」。加回任一 AC 行即恢复。' : '';
@@ -808,13 +836,14 @@ function bind() {
       if (key === 'name') { renderProjLine(); recompute(); return; }
       if (key === 'place') {
         var c = matchCity(t.value);
-        if (c && c.name !== state.city) { state.city = c.name; syncResFromCity(true); syncTiltFromCity(true); renderAll(); flash('项目地点匹配到 ' + c.name + '，已切换辐照'); return; }
+        if (c && c.name !== state.city) { state.city = c.name; syncResFromCity(true); syncTiltFromCity(true); syncGapFromCity(true); renderAll(); flash('项目地点匹配到 ' + c.name + '，已切换辐照与阴雨间隔'); return; }
         renderProjLine(); save(); return;
       }
     }
     if (t.dataset && t.dataset.p) {
       state.params[t.dataset.p] = t.value;
       if (t.dataset.p === 'tilt') { state.params._tiltAuto = false; renderTiltSug(); }
+    if (t.dataset.p === 'nGap') { state.params._gapAuto = false; renderGapSug(); }
       if ((t.dataset.p === 'lat' || t.dataset.p === 'tiltShift') && state.params._tiltAuto !== false) {
         state.params.tilt = window.PVCalc.suggestTilt(t.dataset.p === 'lat' ? t.value : state.params.lat, state.tiltMode, state.params.tiltShift);
         var te = document.getElementById('p_tilt'); if (te) te.value = state.params.tilt;   // 联动值同步到输入格，避免显示滞后
@@ -845,7 +874,7 @@ function bind() {
     var t = ev.target;
     if (t.id === 'modSel' && t.value) { state.module = moduleFromCatalog(t.value); renderModule(); recompute(); return; }
     /* 换地点：纬度跟随；倾角只在未被手工锁定时跟随建议值 */
-    if (t.id === 'citySel') { state.city = t.value; syncResFromCity(true); syncTiltFromCity(false); renderAll(); return; }
+    if (t.id === 'citySel') { state.city = t.value; syncResFromCity(true); syncTiltFromCity(false); syncGapFromCity(false); renderAll(); return; }
     if (t.id === 'devPick' && t.value) { addDevice(t.value); t.value = ''; return; }
   });
   document.addEventListener('click', function (ev) {
@@ -855,6 +884,7 @@ function bind() {
     if (pv) { var o = ((DD.presets && DD.presets.items) || []).filter(function (x) { return x.id === pv.dataset.preset; })[0];
       if (o) { applyPreset(state, o); renderAll(); $$('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.preset === o.id); }); flash('已载入模板：' + o.name); } return; }
     var sug = ev.target.closest('[data-act="tiltSug"]'); if (sug) { state.params.tilt = window.PVCalc.suggestTilt(state.params.lat); state.params._tiltAuto = true; renderAll(); flash('已按纬度取建议倾角 ' + state.params.tilt + '°'); return; }
+    var gs = ev.target.closest('[data-act="gapSug"]'); if (gs) { state.params.nGap = gapSuggest(); state.params._gapAuto = true; renderAll(); flash('已按气候区取建议阴雨间隔 ' + state.params.nGap + ' 天'); return; }
     var bk = ev.target.closest('[data-bpick]');
     if (bk) { var k = bk.dataset.bpick; if (bk.checked) state.bomPick[k] = true; else delete state.bomPick[k]; syncBomPick((window.__R || { cost: { items: [] } }).cost.items); save(); return; }
     var ball = ev.target.closest('[data-bpall]');

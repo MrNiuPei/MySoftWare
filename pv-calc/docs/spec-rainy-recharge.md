@@ -72,7 +72,22 @@ t_full_avg = E_re ÷ (P_inst × PSH_avg × η_sys ÷ 1000 − E_dc)   年均口�
 - 不建模 BMS 低温禁充、吸收/浮充分段、均衡充电细节。
 - 不引入依赖、构建步骤或网络请求，不改既有区块视觉 token。
 
+## 增补（同日第二轮）：出厂值按气候区给建议
+
+`nGap` 不再是一刀切的 7 天。`PVCalc.suggestGap(region, 年均辐照, 口径, 档位表)` 按城市库 `region` 取经验档位：
+SCP 3 / YRD 5 / SCB 5 / YGP 8 / NC 10 / NW 12 / QT 12，库外回落 7；年均辐照 < 3.6 kWh/m²·日的站点取
+`min(本区档位, 4)`（只收紧不放宽，命中成都·重庆·贵阳）；`tiltMode='winter'` 时 +3 天并封顶 15 天。
+
+联动沿用倾角那套：换城市（下拉或「项目地点」匹配库内城市）在 `_gapAuto` 为真时跟随；手改 `nGap` 即锁定手值，
+储能卡 `#gapSug` 读数行给「城市 · 气候区（年均辐照）· 建议 N 天，当前 M 天」与「取建议 N 天 →」按钮。
+
+边界：低辐照覆盖取 `min` 而非固定值，所以四川盆地不会被抬到 4 天；`region` 或 `annual` 缺失 → 走 `fallback`；
+整表可在 `data/defaults.json` 的 `gapSuggest` 里改（含 `winterShift` / `cap` / `lowIrradiance` / `lowIrradianceGap`），不必改代码；
+报告模板（presets）未写 `nGap`，故载入模板后按模板城市取建议，而模板写了 `tilt` → 倾角仍锁模板值，两者互不干扰。
+
+**这些天数是工程经验档位，不是实测阴雨统计**——界面上已注明，有当地气象资料时以手改覆盖为准。
+
 ## 可改数据
 
-`nGap` 默认值与区间写在 `data/defaults.json` 的储能段，按项目气候改默认即可（南方雨季 3~5 天、北方冬雪 7~15 天），不必改代码；
+`nGap` 的输入区间与回落值写在储能段参数里，气候档位表写在同文件 `gapSuggest` 段（含低辐照阈值与冬季偏移、封顶），改数即改行为；
 改完跑 `node start.cjs build` 重编译 `assets/data.js`。

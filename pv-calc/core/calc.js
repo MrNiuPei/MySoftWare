@@ -462,6 +462,32 @@
     return Math.round(Math.min(90, Math.max(0, b)));
   }
 
+  /* ---- 阴雨天间隔天数建议值（按城市库 region 气候区取经验档位） ----
+     档位表来自数据层 defaults.gapSuggest（改数据不改代码）：byRegion 每区一个晴期天数，
+     fallback 为库外/未知区的回落值。两条修正规则：
+     ① 低辐照收紧：年均水平面辐照 < lowIrradiance（默认 3.6 kWh/m²·日，如成都 3.1 / 重庆 3.0 /
+        贵阳 3.0 一类连阴雨高发区）时取 min(本区档位, lowIrradianceGap)，只收紧不放宽；
+     ② 冬季加权口径（tiltMode='winter'，对应冬季雨雪集中或需积雪自洁的站点）加 winterShift 天，
+        并封顶 cap（默认 15 天）。
+     这些是工程经验档位，不是实测阴雨统计——界面已注明，且允许直接手改覆盖。 */
+  function suggestGap(region, annual, mode, table, shift, cap) {
+    var g = table || {};
+    var by = g.byRegion || {};
+    var base = num(by[region], NaN);
+    if (!isFinite(base)) base = num(g.fallback, 7);
+    var a = num(annual, NaN);
+    var lo = num(g.lowIrradiance, 3.6);
+    if (isFinite(a) && isFinite(lo) && a < lo) base = Math.min(base, num(g.lowIrradianceGap, base));
+    if (mode === 'winter') {
+      var s = num(shift, num(g.winterShift, 3));
+      if (!isFinite(s) || s < 0) s = 3;
+      base = base + s;
+    }
+    var cp = num(cap, num(g.cap, 15));
+    if (!isFinite(cp) || cp <= 0) cp = 15;
+    return Math.round(Math.min(cp, Math.max(0, base)));
+  }
+
   /* ---- 串联数可行域（F-08 的窗口反解，供「自动取可行串数」） ---- */
   function seriesWindow(i) {
     var r = compute(i || {});
@@ -571,7 +597,7 @@
     return { rows: rows, recommend: rec, dodUser: round(dodUser, 2), P_peak: round(P_peak, 0), E_batt: E_batt };
   }
 
-  return { version: VERSION, compute: compute, seriesWindow: seriesWindow, suggestSeries: suggestSeries, suggestTilt: suggestTilt,
+  return { version: VERSION, compute: compute, seriesWindow: seriesWindow, suggestSeries: suggestSeries, suggestTilt: suggestTilt, suggestGap: suggestGap,
            monthly: monthly, pickInverter: pickInverter, pickModule: pickModule,
            batterySizing: batterySizing, _round: round, _roundup: roundup, _int: int };
 });
